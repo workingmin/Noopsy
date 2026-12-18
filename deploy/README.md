@@ -18,7 +18,7 @@
 | s6 | `/ops/` | 运营后台 |
 | api | `/api/` | 业务 API |
 
-完整规划见 `../docs/deployment.md`。
+完整规划见 `../docs/delivery/deployment.md`。
 
 ## 目录
 
@@ -58,5 +58,5 @@ bash deploy/bootstrap.sh --with-caddy    # 建目录 + 装脚本 + 可选装 Cad
 
 - 只允许 `main` 分支、工作区干净时发布。
 - 脚本拒绝 `prod`，生产发布需单独审批。
-- 真实前端接入后，用 `FRONTEND_SRC_S1=apps/s1/dist` 这类变量指向构建目录。
+- 真实前端接入后，用 `FRONTEND_SRC_S1=apps/s1-student/dist` 这类变量指向构建目录。
 - 当前 API 未实现，`--app all --all` 会跳过后端并给出提示。

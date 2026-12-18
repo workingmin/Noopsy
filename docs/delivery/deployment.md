@@ -2,7 +2,7 @@
 
 > 版本：v1.1　|　日期：2026-12-18
 > 范围：7 个交互终端的演示环境；单域名 + 路径路由
-> 配套：`prototypes/index.html`（当前静态产物）、`architecture.md`（部署形态）、`deploy/`（脚本）
+> 配套：`../prototypes/index.html`（当前静态产物）、`../engineering/architecture.md`（部署形态）、`../../deploy/`（脚本）
 
 ---
 

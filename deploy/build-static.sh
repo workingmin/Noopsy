@@ -15,7 +15,7 @@ usage() {
 
 覆盖变量:
   OUT_ROOT                 产物根目录，默认 /tmp/noopsy-dist
-  FRONTEND_SRC_<APP>       指定某端的构建目录（如 FRONTEND_SRC_S1=apps/s1/dist）
+  FRONTEND_SRC_<APP>       指定某端的构建目录（如 FRONTEND_SRC_S1=apps/s1-student/dist）
 USAGE
 }
 

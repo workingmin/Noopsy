@@ -2,7 +2,7 @@
 
 > 版本：v1.0　|　日期：2026-12-18
 > 范围：7 个终端（S1–S6）、8 个功能域（F1–F8）
-> 配套：`functional-spec.md`（功能与状态机）、`architecture.md`（分层与部署）、`database-design.md`（库表）、`migrations/0001_init.sql`（初始化 DDL）
+> 配套：`../product/functional-spec.md`（功能与状态机）、`architecture.md`（分层与部署）、`database-design.md`（库表）、`../../migrations/0001_init.sql`（初始化 DDL）
 
 ---
 

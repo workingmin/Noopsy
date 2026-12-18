@@ -2,7 +2,7 @@
 
 > 版本：v1.0　|　日期：2026-12-18
 > 范围：v1.0 核心域（身份、测评、预警、咨询、内容、通知、AI、审计）
-> 配套：`architecture.md`（部署与数据分级）、`api-spec.md`（接口契约）、`migrations/0001_init.sql`（初始化 DDL）
+> 配套：`architecture.md`（部署与数据分级）、`api-spec.md`（接口契约）、`../../migrations/0001_init.sql`（初始化 DDL）
 
 ---
 

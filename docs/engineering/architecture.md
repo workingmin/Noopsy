@@ -2,7 +2,7 @@
 
 > 版本：v1.0　|　日期：2026-12-18
 > 范围：12–18 岁中学段；7 个接入端；SaaS 默认、私域可选
-> 配套：`functional-spec.md`（功能需求）、`access-systems.md`（端划分）、`user-onboarding.md`（接入与加密）、`api-spec.md`（接口）、`database-design.md`（库表）
+> 配套：`../product/functional-spec.md`（功能需求）、`../product/access-systems.md`（端划分）、`../product/user-onboarding.md`（接入与加密）、`api-spec.md`（接口）、`database-design.md`（库表）
 
 ---
 
@@ -386,4 +386,4 @@ flowchart LR
 | 风险识别漏判 | 危机事件与信任损失 | 规则兜底、人工抽检、负样本回流 |
 | 私域节点运维能力不足 | 部署失败、数据不同步 | 一键部署包、远程巡检、离线缓存 |
 | 多租户越权 | 数据泄露 | 强制租户注入、越权测试、审计告警 |
-| 需求膨胀导致端过多 | 交付延期 | 按 `functional-spec.md` 第 7 节降级策略执行 |
+| 需求膨胀导致端过多 | 交付延期 | 按 `../product/functional-spec.md` 第 7 节降级策略执行 |
