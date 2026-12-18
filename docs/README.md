@@ -3,7 +3,7 @@
 | 编号 | 文档 | 内容 | 版本 |
 |---|---|---|---|
 | 01 | [competitive-landscape.md](./competitive-landscape.md) | 心理健康 AI 赛道竞品分析（全龄段，含中老年补充） | v1.0 |
-| 02 | [user-segmentation.md](./user-segmentation.md) | 用户分类与需求分析（v1 以青少年为核心） | v0.4 |
+| 02 | [user-segmentation.md](./user-segmentation.md) | 用户分类与需求分析（含竞品对照与 P0/P1 需求补充） | v0.5 |
 | 03 | [user-onboarding.md](./user-onboarding.md) | 用户接入方式分析（功能路由、加密与密钥、认证终端） | v0.5 |
 | 04 | [access-systems.md](./access-systems.md) | 接入系统划分（7 个端、S4 拆分、SaaS 与隔离） | v0.3 |
 
