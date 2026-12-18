@@ -6,6 +6,7 @@
 | 02 | [02-user-segmentation.md](./02-user-segmentation.md) | TAP 用户分类与需求分析（v1 以青少年为核心） | v0.4 |
 | 03 | [03-user-onboarding.md](./03-user-onboarding.md) | 用户接入方式分析（开通、认证、终端、生命周期） | v0.1 |
 | 04 | [04-access-systems.md](./04-access-systems.md) | 接入系统划分（6 个端、一人多角色、MVP 路径） | v0.1 |
+| 05 | [05-saas-tenancy-isolation.md](./05-saas-tenancy-isolation.md) | S4 的 SaaS 化、私域能力与数据隔离 | v0.1 |
 
 ## 项目范围
 
