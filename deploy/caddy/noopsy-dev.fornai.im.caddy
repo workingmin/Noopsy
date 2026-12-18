@@ -1,0 +1,127 @@
+# Noopsy 测试环境 Caddy 配置（单域名 + 路径路由）
+# 放置：/usr/local/caddy/conf/vhost/noopsy-dev.fornai.im.caddy
+# 校验：/usr/local/caddy/bin/caddy validate --config /usr/local/caddy/conf/Caddyfile --adapter caddyfile
+# 重载：sudo /usr/local/caddy/bin/caddy reload --config /usr/local/caddy/conf/Caddyfile
+#
+# 演示入口：https://noopsy-dev.fornai.im
+# TLS：单域名证书，Caddy 自动申请（HTTP-01）。
+
+(noopsy_common) {
+    encode zstd gzip
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        Strict-Transport-Security "max-age=31536000"
+        X-Robots-Tag "noindex, nofollow, noarchive"
+        Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+        -Server
+    }
+    log {
+        output file /data/log/caddy/noopsy-dev.log {
+            roll_size 100MiB
+            roll_keep 10
+            roll_keep_for 240h
+        }
+        format json
+    }
+}
+
+noopsy-dev.fornai.im {
+    import noopsy_common
+    respond /healthz "ok" 200
+
+    # 运营后台：默认只允许内网；上线前替换为办公/VPN 出口网段。
+    # 若需 Basic Auth，生成哈希后取消注释：
+    #   /usr/local/caddy/bin/caddy hash-password --plaintext 'your-password'
+
+    redir /student /student/ 308
+    redir /parent /parent/ 308
+    redir /staff /staff/ 308
+    redir /school /school/ 308
+    redir /district /district/ 308
+    redir /counselor /counselor/ 308
+    redir /ops /ops/ 308
+
+    # S1 学生端
+    handle_path /student/* {
+        root * /data/web/noopsy-dev/s1/current
+        try_files {path} /index.html
+        file_server
+    }
+
+    # S2 家长端
+    handle_path /parent/* {
+        root * /data/web/noopsy-dev/s2/current
+        try_files {path} /index.html
+        file_server
+    }
+
+    # S3 教职工端
+    handle_path /staff/* {
+        root * /data/web/noopsy-dev/s3/current
+        try_files {path} /index.html
+        file_server
+    }
+
+    # S4a 校级管理端
+    handle_path /school/* {
+        root * /data/web/noopsy-dev/s4a/current
+        try_files {path} /index.html
+        file_server
+    }
+
+    # S4b 区级管理端（含大屏视图）
+    handle_path /district/* {
+        root * /data/web/noopsy-dev/s4b/current
+        try_files {path} /index.html
+        file_server
+    }
+
+    # S5 机构工作台（未来）：/counselor/org/
+    # handle_path /counselor/org/* {
+    #     root * /data/web/noopsy-dev/s5-org/current
+    #     try_files {path} /index.html
+    #     file_server
+    # }
+
+    # S5 咨询服务端（咨询师）
+    handle_path /counselor/* {
+        root * /data/web/noopsy-dev/s5/current
+        try_files {path} /index.html
+        file_server
+    }
+
+    # S6 运营后台：仅内网 + 可选 Basic Auth
+    handle_path /ops/* {
+        # 演示期默认放开；生产/含真实数据时取消注释并替换网段。
+        # @not_office not remote_ip 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+        # respond @not_office 403
+        # basic_auth {
+        #     {env.NOOPSY_TEST_USER} {env.NOOPSY_TEST_HASH}
+        # }
+        root * /data/web/noopsy-dev/s6/current
+        try_files {path} /index.html
+        file_server
+    }
+
+    # 业务 API：保留 /api 前缀转发
+    handle /api/* {
+        reverse_proxy 127.0.0.1:9200 {
+            transport http {
+                read_timeout 120s
+                write_timeout 120s
+            }
+        }
+    }
+
+    # 入口页：原型索引 / 终端导航
+    handle {
+        root * /data/web/noopsy-dev/portal/current
+        @html path / /index.html
+        header @html Cache-Control "no-store"
+        try_files {path} /index.html
+        file_server
+    }
+}
