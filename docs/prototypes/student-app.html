@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S1 学生端 · 原型</title>
+<style>
+  :root{--ink:#111827;--sub:#667085;--line:#E9EDF5;--bg:#F4F6FB;--card:#fff;--brand:#2F6BFF;--brand-soft:#EAF0FF;--teal:#0FA98F;--amber:#F59E0B;--red:#E5484D}
+  *{box-sizing:border-box}
+  body{margin:0;background:#EDF1F8;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);padding:36px 24px 64px}
+  .head{max-width:1240px;margin:0 auto 26px}
+  .head h1{font-size:24px;margin:0 0 6px}
+  .head p{margin:0;color:var(--sub);font-size:13px}
+  .grid{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:30px;justify-content:flex-start}
+  .frame{width:390px}
+  .caption{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:12px;padding:0 4px}
+  .caption b{color:var(--ink)}
+  .phone{width:390px;height:844px;background:#fff;border-radius:46px;border:10px solid #0D1320;box-shadow:0 26px 60px rgba(16,24,40,.18);position:relative;overflow:hidden;display:flex;flex-direction:column}
+  .status{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:12px;font-weight:600;color:#0D1320}
+  .status .dots{letter-spacing:-2px;font-size:11px;color:#0D1320}
+  .view{flex:1;position:relative;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+  .pad{padding:0 20px;flex:1;min-height:0}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:6px 20px 14px}
+  .hello{font-size:19px;font-weight:700;letter-spacing:-.01em}
+  .hello small{display:block;font-size:12px;color:var(--sub);font-weight:400;margin-top:2px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2F6BFF,#7C5CFC);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+  .card{background:var(--card);border-radius:16px;padding:16px;box-shadow:0 4px 14px rgba(16,24,40,.05)}
+  .card + .card{margin-top:12px}
+  .sec{display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px;font-size:13px;font-weight:700}
+  .sec a{font-size:11px;color:var(--sub);font-weight:400;text-decoration:none}
+  .mood{display:flex;gap:8px;margin-top:12px}
+  .mood button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 0 7px;font-size:20px;cursor:pointer;transition:.15s}
+  .mood button span{display:block;font-size:9px;color:var(--sub);margin-top:2px}
+  .mood button.active{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 2px rgba(47,107,255,.12)}
+  .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+  .quick a{text-decoration:none;color:inherit;background:#fff;border-radius:14px;padding:12px 6px;text-align:center;box-shadow:0 3px 12px rgba(16,24,40,.05)}
+  .quick .ic{width:34px;height:34px;border-radius:11px;margin:0 auto 7px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
+  .quick .ic.red{background:#FDECEC;color:var(--red)}
+  .quick .ic.teal{background:#E7F7F2;color:var(--teal)}
+  .quick .ic.amber{background:#FFF5E5;color:#B45309}
+  .quick b{font-size:11px;font-weight:600;display:block}
+  .course{display:flex;gap:12px;align-items:center}
+  .course .cover{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#DCE8FF,#F0F5FF);display:grid;place-items:center;font-size:22px}
+  .course h4{margin:0 0 3px;font-size:13px}
+  .course p{margin:0;font-size:11px;color:var(--sub)}
+  .bar{height:6px;border-radius:99px;background:#EEF1F6;margin-top:9px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2F6BFF,#6D9BFF)}
+  .todo{display:flex;align-items:center;gap:10px;font-size:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .todo:last-child{border-bottom:none;padding-bottom:0}
+  .todo .dot{width:8px;height:8px;border-radius:50%;background:var(--amber);flex:none}
+  .todo .go{margin-left:auto;color:var(--brand);font-size:11px}
+  .tabbar{height:66px;flex:none;background:rgba(255,255,255,.96);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;padding-bottom:6px}
+  .tabbar a{text-decoration:none;color:#98A2B3;font-size:9px;text-align:center;display:flex;flex-direction:column;gap:3px;align-items:center}
+  .tabbar a.on{color:var(--brand)}
+  .tabbar svg{width:21px;height:21px}
+  .chat-top{display:flex;align-items:center;gap:10px;padding:4px 16px 12px;border-bottom:1px solid var(--line);background:#fff}
+  .back{font-size:18px;color:#344054;text-decoration:none;width:26px}
+  .chat-top .who{font-size:14px;font-weight:700}
+  .chat-top .who small{display:block;font-size:10px;color:var(--teal);font-weight:400}
+  .chat-body{height:100%;display:flex;flex-direction:column}
+  .msgs{flex:1;padding:18px 16px;overflow:hidden;background:linear-gradient(#F7F9FE,#F2F5FB)}
+  .msg{max-width:82%;font-size:12.5px;line-height:1.7;padding:11px 13px;border-radius:14px;margin-bottom:10px}
+  .msg.ai{background:#fff;border-top-left-radius:4px;box-shadow:0 2px 8px rgba(16,24,40,.05)}
+  .msg.me{background:var(--brand);color:#fff;margin-left:auto;border-top-right-radius:4px}
+  .care{background:#FFF8F0;border:1px solid #FDE3C3;border-radius:14px;padding:11px 12px;font-size:11.5px;color:#8A4B08;margin:4px 0 10px}
+  .care b{display:block;margin-bottom:4px}
+  .care a{display:inline-block;margin-top:7px;background:#fff;border:1px solid #F3C98B;color:#8A4B08;text-decoration:none;font-size:11px;padding:5px 10px;border-radius:8px;font-weight:600}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;padding:0 16px 10px}
+  .chips span{font-size:11px;color:#475467;background:#fff;border:1px solid var(--line);padding:6px 10px;border-radius:99px}
+  .inputbar{display:flex;gap:8px;align-items:center;padding:10px 14px 14px;background:#fff;border-top:1px solid var(--line)}
+  .inputbar .box{flex:1;background:#F4F6FA;border-radius:20px;padding:10px 14px;font-size:11.5px;color:#98A2B3}
+  .send{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:14px}
+  .quiz{padding:8px 20px 0}
+  .quiz .meta{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-bottom:7px}
+  .qcard{background:#fff;border-radius:18px;padding:20px 18px;box-shadow:0 8px 24px rgba(16,24,40,.06);margin-top:16px}
+  .qcard .no{font-size:11px;color:var(--brand);font-weight:700;letter-spacing:.08em}
+  .qcard h3{font-size:16px;line-height:1.55;margin:10px 0 18px}
+  .opt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px;margin-bottom:9px}
+  .opt .r{width:16px;height:16px;border-radius:50%;border:2px solid #D0D5DD;flex:none}
+  .opt.on{border-color:var(--brand);background:#F5F8FF}
+  .opt.on .r{border-color:var(--brand);box-shadow:inset 0 0 0 3px #fff;background:var(--brand)}
+  .quiz-foot{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 20px 22px;display:flex;gap:10px;align-items:center}
+  .btn{flex:1;text-align:center;padding:12px;border-radius:12px;font-size:13px;font-weight:600;text-decoration:none}
+  .btn.primary{background:var(--brand);color:#fff}
+  .btn.ghost{background:#F2F4F7;color:#475467}
+  .sheet-mask{position:absolute;inset:0;background:rgba(16,24,40,.42);display:flex;align-items:flex-end}
+  .sheet{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:10px 20px 24px}
+  .sheet .grab{width:38px;height:4px;border-radius:99px;background:#E4E7EC;margin:0 auto 16px}
+  .sheet h3{font-size:16px;margin:0 0 4px}
+  .sheet p{margin:0 0 14px;font-size:11.5px;color:var(--sub)}
+  .help-opt{display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px}
+  .help-opt .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);flex:none}
+  .help-opt .ic.red{background:#FDECEC;color:var(--red)}
+  .help-opt b{display:block;font-size:12.5px}
+  .help-opt small{display:block;font-size:10.5px;color:var(--sub);margin-top:2px}
+  .help-opt .arrow{margin-left:auto;color:#98A2B3}
+  .danger-note{text-align:center;font-size:10.5px;color:#98A2B3;margin-top:12px}
+  .profile{background:linear-gradient(160deg,#2F6BFF,#5B8CFF 60%,#7C5CFC);padding:22px 20px 26px;color:#fff}
+  .profile .row{display:flex;align-items:center;gap:12px}
+  .profile .ava{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);display:grid;place-items:center;font-size:18px;font-weight:700}
+  .profile h2{margin:0;font-size:17px}
+  .profile p{margin:2px 0 0;font-size:11px;opacity:.85}
+  .stat3{display:flex;margin-top:18px;text-align:center}
+  .stat3 div{flex:1}
+  .stat3 b{display:block;font-size:17px}
+  .stat3 small{font-size:10px;opacity:.8}
+  .growth{display:flex;align-items:flex-end;gap:7px;height:74px;margin-top:14px}
+  .growth i{flex:1;background:linear-gradient(180deg,#8FB3FF,#2F6BFF);border-radius:6px 6px 2px 2px;opacity:.9}
+  .list{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(16,24,40,.05)}
+  .list a{display:flex;align-items:center;gap:10px;padding:14px 16px;text-decoration:none;color:inherit;font-size:12.5px;border-bottom:1px solid var(--line)}
+  .list a:last-child{border-bottom:none}
+  .list .ico{width:30px;height:30px;border-radius:9px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-size:13px}
+  .list .arrow{margin-left:auto;color:#C4C9D4}
+  @media(max-width:480px){body{padding:16px 10px}.phone{width:100%;max-width:390px;height:800px}.frame{width:100%;max-width:390px}}
+</style>
+</head>
+<body>
+<div class="head">
+  <h1>S1 学生端 · APP 原型</h1>
+  <p>12–18 岁学生 · 首页 / AI 对话 / 测评作答 / 一键求助 / 我的　｜　危机入口全局两次点击可达</p>
+</div>
+<div class="grid">
+
+  <!-- S1-01 首页 -->
+  <div class="frame">
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="dots">●●● ᯤ ▮</span></div>
+      <div class="view">
+        <div class="topbar">
+          <div class="hello">下午好，小满<small>初二（3）班 · 云栖实验中学</small></div>
+          <div class="avatar">林</div>
+        </div>
+        <div class="pad">
+          <div class="card">
+            <div style="font-size:12.5px;font-weight:700">今天心情怎么样？</div>
+            <div class="mood" id="mood">
+              <button data-mood="很好">😄<span>很好</span></button>
+              <button data-mood="还行" class="active">🙂<span>还行</span></button>
+              <button data-mood="一般">😐<span>一般</span></button>
+              <button data-mood="低落">😔<span>低落</span></button>
+              <button data-mood="难受">😣<span>难受</span></button>
+            </div>
+          </div>
+          <div class="quick">
+            <a href="#"><div class="ic">▤</div><b>心理测评</b></a>
+            <a href="#"><div class="ic teal">◍</div><b>AI 聊聊</b></a>
+            <a href="#"><div class="ic amber">✉</div><b>匿名信箱</b></a>
+            <a href="#"><div class="ic red">!</div><b>需要帮助</b></a>
+          </div>
+          <div class="sec"><span>继续练习</span><a href="#">全部 ›</a></div>
+          <div class="card course">
+            <div class="cover" style="font-size:18px;color:#2F6BFF;font-weight:700">练</div>
+            <div style="flex:1">
+              <h4>考前放松 · 第 3 天</h4>
+              <p>呼吸练习 · 8 分钟</p>
+              <div class="bar"><i style="width:43%"></i></div>
+            </div>
+          </div>
+          <div class="sec"><span>近期待办</span><a href="#">查看 ›</a></div>
+          <div class="card" style="padding:4px 16px">
+            <div class="todo"><span class="dot"></span><span>心理健康普查 · 12 月 20 日前完成</span><span class="go">去完成</span></div>
+            <div class="todo"><span class="dot" style="background:#2F6BFF"></span><span>查看你的期中成长报告</span><span class="go">查看</span></div>
+          </div>
+          <div class="card" style="margin-top:12px;background:#F7F9FF;display:flex;gap:10px;align-items:center">
+            <div style="width:30px;height:30px;border-radius:9px;background:#EAF0FF;color:#2F6BFF;display:grid;place-items:center;font-size:13px;flex:none">◎</div>
+            <div style="font-size:10.5px;color:#475467;line-height:1.55">你的记录只用于帮助你<br><span style="color:#98A2B3">可随时在「隐私与授权」中调整</span></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <a class="on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
+          <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>测评</a>
+          <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H8l-4 4z"/></svg>消息</a>
+          <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.6-4 3.4-6 7-6s6.4 2 7 6"/></svg>我的</a>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><span><b>S1-01</b> 首页</span><span>心情打卡 / 快捷入口</span></div>
+  </div>
+
+  <!-- S1-02 AI 对话 -->
+  <div class="frame">
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="dots">●●● ᯤ ▮</span></div>
+      <div class="view">
+        <div class="chat-body">
+          <div class="chat-top">
+            <a class="back" href="#">‹</a>
+            <div class="who">小暖 · AI 陪伴<small>● 在线 · 内容不用于评价你</small></div>
+            <div style="margin-left:auto;color:#98A2B3;font-size:16px">⋯</div>
+          </div>
+          <div class="msgs">
+            <div class="msg ai">听起来这次月考让你有点喘不过气。要不要先说说，最让你难受的是哪一刻？</div>
+            <div class="msg me">考完就觉得完了，回家我妈肯定又要问排名。</div>
+            <div class="msg ai">被追问排名的时候，你会觉得自己不被理解吗？</div>
+            <div class="care">
+              <b>如果你现在很难受</b>
+              可以随时找真人聊聊，周老师今天值班到 18:00。
+              <a href="#">联系心理老师</a>
+            </div>
+            <div class="msg me">有点想哭，但不想在学校哭。</div>
+            <div class="msg ai">想哭是很正常的反应。我们可以先做一个 1 分钟的呼吸练习，也可以继续说说。</div>
+          </div>
+          <div class="chips"><span>我睡不着</span><span>不想上学</span><span>和爸妈吵架了</span></div>
+          <div class="inputbar"><div class="box">说点什么…</div><div class="send">↑</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><span><b>S1-02</b> AI 对话</span><span>风险提示 · 转真人</span></div>
+  </div>
+
+  <!-- S1-03 测评 -->
+  <div class="frame">
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="dots">●●● ᯤ ▮</span></div>
+      <div class="view">
+        <div class="quiz">
+          <div style="display:flex;align-items:center;gap:10px;padding:4px 0 14px">
+            <a class="back" href="#">‹</a>
+            <div style="font-size:14px;font-weight:700">心理状态小调查</div>
+            <div style="margin-left:auto;font-size:11px;color:var(--sub)">约 4 分钟</div>
+          </div>
+          <div class="meta"><span>第 8 / 20 题</span><span>已答 7 题</span></div>
+          <div class="bar" style="margin-top:0"><i style="width:40%"></i></div>
+          <div class="qcard">
+            <div class="no">Q8 · 最近两周</div>
+            <h3>你是否经常感到紧张、坐立不安，很难放松下来？</h3>
+            <div class="opt"><span class="r"></span>完全没有</div>
+            <div class="opt"><span class="r"></span>有几天</div>
+            <div class="opt on"><span class="r"></span>一半以上的时间</div>
+            <div class="opt"><span class="r"></span>几乎每天</div>
+            <p style="font-size:10.5px;color:#98A2B3;margin:14px 0 0">答案只用于了解你的状态，不会直接告诉同学。</p>
+          </div>
+          <div style="text-align:center;color:#98A2B3;font-size:10.5px;margin-top:26px;line-height:1.7">按自己的真实感受作答即可<br>可随时退出，进度会自动保存</div>
+        </div>
+        <div class="quiz-foot"><a class="btn ghost" href="#">上一题</a><a class="btn primary" href="#">下一题</a></div>
+      </div>
+    </div>
+    <div class="caption"><span><b>S1-03</b> 测评作答</span><span>断点续答 · 隐私说明</span></div>
+  </div>
+
+  <!-- S1-04 一键求助 -->
+  <div class="frame">
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="dots">●●● ᯤ ▮</span></div>
+      <div class="view">
+        <div class="topbar" style="filter:blur(1px);opacity:.5">
+          <div class="hello">下午好，小满<small>初二（3）班 · 云栖实验中学</small></div>
+          <div class="avatar">林</div>
+        </div>
+        <div class="pad" style="filter:blur(1px);opacity:.5">
+          <div class="card"><div style="font-size:12.5px;font-weight:700">今天心情怎么样？</div><div class="mood"><button>😄</button><button class="active">🙂</button><button>😐</button><button>😔</button><button>😣</button></div></div>
+        </div>
+        <div class="sheet-mask">
+          <div class="sheet">
+            <div class="grab"></div>
+            <h3>你现在需要什么帮助？</h3>
+            <p>选一个最接近的，我们会马上安排。</p>
+            <div class="help-opt"><div class="ic red">!</div><div><b>我现在很难受</b><small>立即联系值班老师，5 分钟内响应</small></div><span class="arrow">›</span></div>
+            <div class="help-opt"><div class="ic">◍</div><div><b>想找人聊聊</b><small>AI 陪伴或心理热线，随时都在</small></div><span class="arrow">›</span></div>
+            <div class="help-opt"><div class="ic">▤</div><div><b>预约心理咨询</b><small>和咨询师约一个固定时间</small></div><span class="arrow">›</span></div>
+            <div class="help-opt"><div class="ic">✉</div><div><b>只是想说说</b><small>匿名信箱，不用署名</small></div><span class="arrow">›</span></div>
+            <div class="danger-note">如有立即危险，请拨打 110 / 120</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><span><b>S1-04</b> 一键求助</span><span>全局可达 · 分级选项</span></div>
+  </div>
+
+  <!-- S1-05 我的 -->
+  <div class="frame">
+    <div class="phone">
+      <div class="status"><span>9:41</span><span class="dots">●●● ᯤ ▮</span></div>
+      <div class="view" style="background:#F4F6FB">
+        <div class="profile">
+          <div class="row"><div class="ava">林</div><div><h2>林小满</h2><p>初二（3）班 · 已授权监护人：林女士</p></div></div>
+          <div class="stat3"><div><b>12</b><small>成长记录</small></div><div><b>3</b><small>完成练习</small></div><div><b>2</b><small>测评报告</small></div></div>
+        </div>
+        <div class="pad" style="margin-top:-14px">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700"><span>近 6 周心情趋势</span><span style="color:var(--sub);font-weight:400">平稳</span></div>
+            <div class="growth"><i style="height:45%"></i><i style="height:62%"></i><i style="height:50%"></i><i style="height:72%"></i><i style="height:66%"></i><i style="height:84%"></i></div>
+          </div>
+          <div class="sec"><span>我的服务</span></div>
+          <div class="list">
+            <a href="#"><span class="ico">▤</span>我的测评报告<span class="arrow">›</span></a>
+            <a href="#"><span class="ico">◍</span>成长记录<span class="arrow">›</span></a>
+            <a href="#"><span class="ico">✉</span>我的信箱<span class="arrow">›</span></a>
+            <a href="#"><span class="ico">◎</span>隐私与授权<span class="arrow">›</span></a>
+            <a href="#"><span class="ico">⚙</span>设备与安全<span class="arrow">›</span></a>
+          </div>
+        </div>
+        <div class="tabbar">
+          <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
+          <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>测评</a>
+          <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H8l-4 4z"/></svg>消息</a>
+          <a class="on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.6-4 3.4-6 7-6s6.4 2 7 6"/></svg>我的</a>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><span><b>S1-05</b> 我的</span><span>趋势 · 授权入口</span></div>
+  </div>
+
+</div>
+<script>
+  document.querySelectorAll('#mood button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('#mood button').forEach(function(x){x.classList.remove('active')});
+      b.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

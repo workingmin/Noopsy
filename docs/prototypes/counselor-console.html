@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S5 咨询服务端 · 原型</title>
+<style>
+  :root{--ink:#111827;--sub:#667085;--line:#E9EDF5;--bg:#F5F7FB;--card:#fff;--brand:#2F6BFF;--brand-soft:#EAF0FF;--teal:#0FA98F;--teal-soft:#E7F7F2;--amber:#F59E0B;--red:#E5484D}
+  *{box-sizing:border-box}
+  body{margin:0;background:#E9EEF7;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);padding:34px 22px 60px}
+  .wrap{max-width:1240px;margin:0 auto}
+  h1{font-size:23px;margin:0 0 6px}
+  .lead{margin:0 0 24px;color:#5B6577;font-size:13px}
+  .row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;margin-bottom:8px}
+  .frame{width:390px}
+  .phone{width:390px;height:844px;background:#fff;border-radius:46px;border:10px solid #0D1320;box-shadow:0 26px 60px rgba(16,24,40,.18);position:relative;overflow:hidden;display:flex;flex-direction:column}
+  .status{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:12px;font-weight:600}
+  .view{flex:1;background:var(--bg);overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .pad{padding:14px 18px;flex:1;min-height:0}
+  .caption{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:12px;padding:0 4px}
+  .caption b{color:var(--ink)}
+  .hello{display:flex;align-items:center;gap:10px;padding:4px 0 14px}
+  .hello h2{margin:0;font-size:18px}
+  .hello p{margin:2px 0 0;font-size:11px;color:var(--sub)}
+  .ava{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#0FA98F,#2F6BFF);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;margin-left:auto}
+  .card{background:#fff;border-radius:16px;padding:15px;box-shadow:0 4px 14px rgba(16,24,40,.05)}
+  .card + .card{margin-top:10px}
+  .next{background:linear-gradient(150deg,#0F766E,#0FA98F);color:#fff}
+  .next small{font-size:10.5px;opacity:.85}
+  .next h3{margin:6px 0 4px;font-size:17px}
+  .next p{margin:0;font-size:11px;opacity:.9;line-height:1.6}
+  .next .time{display:flex;gap:16px;margin-top:12px;font-size:10.5px;opacity:.95}
+  .next .join{display:inline-block;margin-top:12px;background:#fff;color:#0B7F6C;font-size:11.5px;font-weight:700;padding:8px 14px;border-radius:9px;text-decoration:none}
+  .sec{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 8px;font-size:12.5px;font-weight:700}
+  .sec a{font-size:10.5px;color:var(--sub);text-decoration:none;font-weight:400}
+  .task{display:flex;gap:9px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);font-size:11.5px}
+  .task:last-child{border-bottom:none;padding-bottom:0}
+  .task .dot{width:7px;height:7px;border-radius:50%;margin-top:4px;flex:none}
+  .task p{margin:3px 0 0;font-size:10px;color:var(--sub)}
+  .task .go{margin-left:auto;font-size:10.5px;color:var(--brand);flex:none}
+  .timeline{padding:2px 0}
+  .sl{display:flex;gap:10px;font-size:11px;padding:9px 0}
+  .sl .t{width:42px;color:#98A2B3;font-size:10px;flex:none;padding-top:2px}
+  .sl .b{flex:1;border-left:2px solid #DDE6F5;padding:0 0 2px 12px;position:relative}
+  .sl .b::before{content:"";position:absolute;left:-4px;top:4px;width:6px;height:6px;border-radius:50%;background:#2F6BFF}
+  .sl b{display:block;font-size:11.5px}
+  .sl small{font-size:9.5px;color:#98A2B3}
+  .tabbar{height:66px;flex:none;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;padding-bottom:6px}
+  .tabbar a{text-decoration:none;color:#98A2B3;font-size:9px;display:flex;flex-direction:column;align-items:center;gap:3px}
+  .tabbar a.on{color:var(--teal)}
+  .tabbar svg{width:21px;height:21px}
+  .case-head{display:flex;align-items:center;gap:10px;padding:4px 0 12px}
+  .case-head .back{font-size:18px;color:#344054;text-decoration:none;width:22px}
+  .case-head h3{margin:0;font-size:15px}
+  .case-head p{margin:2px 0 0;font-size:10px;color:var(--sub)}
+  .badge{display:inline-block;font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px}
+  .b-red{background:#FDECEC;color:#C0392B}.b-amber{background:#FFF5E5;color:#B45309}.b-green{background:#E7F7F2;color:#0B7F6C}.b-blue{background:#EAF0FF;color:#2F6BFF}
+  .voice{background:#F7F9FF;border:1px solid #E2EAFF;border-radius:10px;padding:9px 11px;font-size:10.5px;color:#3B5B9E;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+  .voice .rec{width:8px;height:8px;border-radius:50%;background:#E5484D}
+  .field{margin-bottom:11px}
+  .field label{display:block;font-size:10.5px;color:#475467;font-weight:600;margin-bottom:5px}
+  .field .box{background:#F7F8FB;border:1px solid #EDF0F6;border-radius:9px;padding:9px 11px;font-size:10.5px;color:#344054;line-height:1.6;min-height:38px}
+  .field .box.tall{min-height:64px}
+  .risk-pick{display:flex;gap:6px}
+  .risk-pick span{flex:1;text-align:center;font-size:10px;padding:7px 0;border-radius:8px;border:1px solid var(--line);background:#fff;color:#475467}
+  .risk-pick span.on{background:#E7F7F2;border-color:#9FE0CE;color:#0B7F6C;font-weight:700}
+  .submit{display:flex;gap:9px;margin-top:14px}
+  .submit a{flex:1;text-align:center;padding:11px;border-radius:10px;font-size:11.5px;font-weight:600;text-decoration:none}
+  .submit .p{background:var(--teal);color:#fff}
+  .submit .g{background:#EEF1F6;color:#475467}
+  .note{font-size:9.5px;color:#98A2B3;line-height:1.55;margin-top:10px}
+  .browser{background:#fff;border:1px solid #DCE3EF;border-radius:14px;overflow:hidden;box-shadow:0 18px 44px rgba(16,24,40,.12);margin-top:8px}
+  .chrome{height:40px;background:#F7F8FA;border-bottom:1px solid #E9EDF5;display:flex;align-items:center;gap:6px;padding:0 14px}
+  .cd{width:10px;height:10px;border-radius:50%}
+  .url{flex:1;max-width:440px;margin:0 auto;background:#fff;border:1px solid #E6EAF2;border-radius:99px;padding:4px 14px;font-size:10.5px;color:#98A2B3;text-align:center}
+  .app{display:flex;min-height:600px;background:var(--bg)}
+  .side{width:190px;flex:none;background:#fff;border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;gap:9px;padding:2px 8px 16px;font-weight:700;font-size:13px}
+  .brand .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#0FA98F,#2F6BFF);color:#fff;display:grid;place-items:center;font-size:11px}
+  .nav{display:flex;flex-direction:column;gap:3px}
+  .nav a{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;text-decoration:none;color:#667085;font-size:12px}
+  .nav a.on{background:var(--teal-soft);color:#0B7F6C;font-weight:600}
+  .side .foot{margin-top:auto;padding:10px 8px;font-size:10px;color:#98A2B3;line-height:1.6;border-top:1px solid var(--line)}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .top{height:54px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:10px}
+  .top h2{font-size:14px;margin:0}
+  .top .crumb{font-size:10.5px;color:#98A2B3}
+  .top .right{margin-left:auto;font-size:10.5px;color:#667085;display:flex;align-items:center;gap:10px}
+  .me{width:28px;height:28px;border-radius:50%;background:#0FA98F;color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700}
+  .body{padding:16px 18px 22px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+  .kpi small{font-size:10.5px;color:var(--sub)}
+  .kpi b{display:block;font-size:20px;margin:5px 0 2px}
+  .kpi span{font-size:10px;color:#98A2B3}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px}
+  .ph{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .ph h3{font-size:12.5px;margin:0}
+  .ph a{font-size:10.5px;color:var(--brand);text-decoration:none}
+  table{width:100%;border-collapse:collapse;font-size:11px}
+  th{text-align:left;color:#98A2B3;font-weight:500;font-size:10px;padding:9px 12px;background:#FAFBFC;border-bottom:1px solid var(--line)}
+  td{padding:10px 12px;border-bottom:1px solid #F2F4F8}
+  tr:last-child td{border-bottom:none}
+  .btn{display:inline-block;padding:5px 9px;border-radius:7px;font-size:10px;font-weight:600;text-decoration:none}
+  .btn.p{background:var(--teal);color:#fff}.btn.g{background:#F2F4F7;color:#475467}
+  .split{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}
+  .shift td{text-align:center;font-size:10px}
+  .shift td:first-child{text-align:left;color:#667085}
+  .shift .on{background:#E7F7F2;color:#0B7F6C;font-weight:600}
+  .shift .off{color:#C4C9D4}
+  .qc{padding:4px 14px}
+  .qc .row2{display:flex;gap:9px;padding:10px 0;border-bottom:1px solid #F2F4F8;font-size:10.5px}
+  .qc .row2:last-child{border-bottom:none}
+  .qc .dot{width:7px;height:7px;border-radius:50%;margin-top:4px;flex:none}
+  @media(max-width:980px){.side{display:none}.kpis{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}}
+  @media(max-width:480px){body{padding:14px 8px}.frame{width:100%;max-width:390px}.phone{width:100%;max-width:390px;height:800px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>S5 咨询服务端 · 咨询师 APP + 机构 Web 原型</h1>
+  <p class="lead">咨询师与入驻机构共用服务域 · 派单、排班、个案记录、履约质控　｜　咨询记录仅咨询师与督导可见</p>
+
+  <div class="row">
+    <!-- S5-01 咨询师今日 -->
+    <div class="frame">
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ᯤ ▮</span></div>
+        <div class="view">
+          <div class="pad" style="padding-bottom:80px">
+            <div class="hello"><div><h2>李老师，下午好</h2><p>云栖心理中心 · 今日 3 节咨询</p></div><div class="ava">李</div></div>
+            <div class="card next">
+              <small>下一节 · 14:00–14:50</small>
+              <h3>林** · 初二</h3>
+              <p>首访 · 情绪低落与学业压力 · 线上视频</p>
+              <div class="time"><span>⏱ 50 分钟</span><span>◉ 已确认</span><span>⚑ 橙色预警</span></div>
+              <a class="join" href="#">进入咨询室</a>
+            </div>
+            <div class="sec"><span>今日日程</span><a href="#">全部 ›</a></div>
+            <div class="card timeline">
+              <div class="sl"><span class="t">10:00</span><div class="b"><b>陈** · 第 3 次</b><small>已完成 · 记录待补</small></div></div>
+              <div class="sl"><span class="t">14:00</span><div class="b"><b>林** · 首访</b><small>线上视频 · 提前 5 分钟提醒</small></div></div>
+              <div class="sl"><span class="t">16:30</span><div class="b"><b>督导 · 团体案例讨论</b><small>线上 · 45 分钟</small></div></div>
+            </div>
+            <div class="sec"><span>待办</span></div>
+            <div class="card" style="padding:4px 15px">
+              <div class="task"><span class="dot" style="background:#E5484D"></span><div><b>补填陈** 咨询记录</b><p>需在 24 小时内完成</p></div><span class="go">去填写</span></div>
+              <div class="task"><span class="dot" style="background:#F59E0B"></span><div><b>新派单 1 件</b><p>高一 · 睡眠困扰 · 等待接单</p></div><span class="go">查看</span></div>
+              <div class="task"><span class="dot" style="background:#0FA98F"></span><div><b>林** 危机预案已更新</b><p>由平台值守同步</p></div><span class="go">查看</span></div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <a class="on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>日程</a>
+            <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>个案</a>
+            <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H8l-4 4z"/></svg>消息</a>
+            <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.6-4 3.4-6 7-6s6.4 2 7 6"/></svg>我的</a>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><span><b>S5-01</b> 咨询师今日</span><span>日程 · 待办 · 入会</span></div>
+    </div>
+
+    <!-- S5-02 个案记录 -->
+    <div class="frame">
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>●●● ᯤ ▮</span></div>
+        <div class="view">
+          <div class="pad">
+            <div class="case-head"><a class="back" href="#">‹</a><div><h3>咨询记录 · 林**</h3><p>首访 · 2026-12-18 14:00 · 50 分钟</p></div><span class="badge b-amber" style="margin-left:auto">橙色</span></div>
+            <div class="voice"><span class="rec"></span>语音转写已开启 · 仅用于本机生成记录，不上传原始音频</div>
+            <div class="field"><label>主诉与目标</label><div class="box">近期因月考排名与母亲追问产生冲突，情绪低落、入睡困难；希望缓解考前紧张，改善与母亲的沟通。</div></div>
+            <div class="field"><label>观察与评估</label><div class="box tall">情绪略显紧绷，表达清晰，有求助意愿；无自伤意念与计划。睡眠约 6 小时，食欲正常。</div></div>
+            <div class="field"><label>本次干预</label><div class="box tall">建立关系与安全感； normalization；呼吸放松练习 5 分钟；共同制定「考后沟通」小目标。</div></div>
+            <div class="field"><label>风险评估</label>
+              <div class="risk-pick"><span>低</span><span class="on">中</span><span>高</span></div>
+            </div>
+            <div class="field"><label>下次计划</label><div class="box">一周后同一时间；继续认知重构，邀请家长参与一次沟通练习（需学生同意）。</div></div>
+            <div class="submit"><a class="g" href="#">保存草稿</a><a class="p" href="#">提交并归档</a></div>
+            <p class="note">提交后记录加密存储，仅本人与督导可见；如需转介，系统只共享摘要与风险等级。</p>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><span><b>S5-02</b> 个案记录</span><span>结构化 · 语音转写 · 风险</span></div>
+    </div>
+  </div>
+
+  <!-- S5-03 机构工作台 -->
+  <div class="browser">
+    <div class="chrome"><span class="cd" style="background:#FF6058"></span><span class="cd" style="background:#FFBD2E"></span><span class="cd" style="background:#28C840"></span><span class="url">org.tap.cn / yunqi-center / dispatch</span></div>
+    <div class="app">
+      <aside class="side">
+        <div class="brand"><span class="logo">T</span>云栖心理中心</div>
+        <nav class="nav">
+          <a class="on" href="#"><span>▦</span>派单与排班</a>
+          <a href="#"><span>☺</span>咨询师管理</a>
+          <a href="#"><span>▤</span>服务记录</a>
+          <a href="#"><span>◉</span>履约质控</a>
+          <a href="#"><span>⇩</span>对账与结算</a>
+        </nav>
+        <div class="foot">机构管理员：赵老师<br>签约咨询师 18 人 · 合作校 6 所</div>
+      </aside>
+      <div class="main">
+        <div class="top"><h2>派单与排班</h2><span class="crumb">本周 · 12 月 15–21 日</span><div class="right"><span>履约率 96.4%</span><div class="me">赵</div></div></div>
+        <div class="body">
+          <div class="kpis">
+            <div class="kpi"><small>待接单</small><b style="color:#E5484D">3</b><span>1 件高优先 · 72h 内匹配</span></div>
+            <div class="kpi"><small>本周服务</small><b>42</b><span>已完成 36 · 待服务 6</span></div>
+            <div class="kpi"><small>首访及时率</small><b>92.8%</b><span>7 日内首访</span></div>
+            <div class="kpi"><small>爽约/投诉</small><b>1 / 0</b><span>已安排回访</span></div>
+          </div>
+          <div class="panel">
+            <div class="ph"><h3>派单池</h3><a href="#">派单规则</a></div>
+            <table>
+              <tr><th>个案</th><th>风险</th><th>需求</th><th>区域</th><th>派单时间</th><th>建议咨询师</th><th></th></tr>
+              <tr><td>林** · 初二</td><td><span class="badge b-amber">橙色</span></td><td>情绪低落 / 学业压力</td><td>云栖区</td><td>今天 11:25</td><td>李老师（空闲）</td><td><a class="btn p" href="#">接单</a></td></tr>
+              <tr><td>周** · 高一</td><td><span class="badge b-amber">橙色</span></td><td>睡眠困扰</td><td>云栖区</td><td>今天 09:40</td><td>王老师（14:00 后）</td><td><a class="btn p" href="#">接单</a></td></tr>
+              <tr><td>吴** · 初三</td><td><span class="badge b-blue">黄色</span></td><td>亲子冲突</td><td>滨江区</td><td>昨天 17:10</td><td>陈老师（明日）</td><td><a class="btn g" href="#">指派</a></td></tr>
+            </table>
+          </div>
+          <div class="split" style="margin-top:12px">
+            <div class="panel" style="margin-top:0">
+              <div class="ph"><h3>本周排班</h3><a href="#">调整</a></div>
+              <table class="shift">
+                <tr><th>咨询师</th><th>周一</th><th>周二</th><th>周三</th><th>周四</th><th>周五</th></tr>
+                <tr><td>李老师</td><td class="on">3</td><td class="on">4</td><td class="off">休</td><td class="on">3</td><td class="on">3</td></tr>
+                <tr><td>王老师</td><td class="on">2</td><td class="on">3</td><td class="on">3</td><td class="on">4</td><td class="off">休</td></tr>
+                <tr><td>陈老师</td><td class="off">休</td><td class="on">2</td><td class="on">3</td><td class="on">2</td><td class="on">3</td></tr>
+                <tr><td>刘老师</td><td class="on">4</td><td class="on">4</td><td class="on">3</td><td class="off">休</td><td class="on">2</td></tr>
+              </table>
+              <div class="note" style="padding:10px 14px">数字为当日可约时段数；休班与请假自动从派单池过滤。</div>
+            </div>
+            <div class="panel" style="margin-top:0">
+              <div class="ph"><h3>履约质控</h3><a href="#">全部</a></div>
+              <div class="qc">
+                <div class="row2"><span class="dot" style="background:#E5484D"></span><div><b>1 件爽约待回访</b><p style="margin:3px 0 0;color:#98A2B3">吴** · 昨日 16:00 · 已自动通知学校</p></div></div>
+                <div class="row2"><span class="dot" style="background:#F59E0B"></span><div><b>2 份记录超 24h 未提交</b><p style="margin:3px 0 0;color:#98A2B3">陈老师 · 王老师</p></div></div>
+                <div class="row2"><span class="dot" style="background:#2F6BFF"></span><div><b>1 件督导建议待确认</b><p style="margin:3px 0 0;color:#98A2B3">林** 个案 · 建议增加家长沟通</p></div></div>
+                <div class="row2"><span class="dot" style="background:#0FA98F"></span><div><b>本周 0 投诉</b><p style="margin:3px 0 0;color:#98A2B3">满意度回收 28 份 · 4.8 / 5</p></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="font-size:12px;color:#667085;margin:10px 4px 0;display:flex;justify-content:space-between"><span><b style="color:#111827">S5-03</b> 机构工作台</span><span>派单 · 排班 · 质控</span></div>
+</div>
+</body>
+</html>

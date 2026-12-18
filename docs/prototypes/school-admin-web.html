@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S4a 校级管理端 · 原型</title>
+<style>
+  :root{--ink:#111827;--sub:#667085;--line:#E9EDF5;--bg:#F5F7FB;--card:#fff;--brand:#2F6BFF;--brand-soft:#EAF0FF;--teal:#0FA98F;--amber:#F59E0B;--red:#E5484D}
+  *{box-sizing:border-box}
+  body{margin:0;background:#E9EEF7;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);padding:34px 22px 60px}
+  .wrap{max-width:1240px;margin:0 auto}
+  h1{font-size:23px;margin:0 0 6px}
+  .lead{margin:0 0 24px;color:#5B6577;font-size:13px}
+  .browser{background:#fff;border:1px solid #DCE3EF;border-radius:14px;overflow:hidden;box-shadow:0 18px 44px rgba(16,24,40,.12);margin-bottom:12px}
+  .chrome{height:40px;background:#F7F8FA;border-bottom:1px solid #E9EDF5;display:flex;align-items:center;gap:6px;padding:0 14px}
+  .cd{width:10px;height:10px;border-radius:50%}
+  .url{flex:1;max-width:440px;margin:0 auto;background:#fff;border:1px solid #E6EAF2;border-radius:99px;padding:4px 14px;font-size:10.5px;color:#98A2B3;text-align:center}
+  .app{display:flex;min-height:640px;background:var(--bg)}
+  .side{width:200px;flex:none;background:#fff;border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;gap:9px;padding:2px 8px 16px;font-weight:700;font-size:13px}
+  .brand .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#0F172A,#334155);color:#fff;display:grid;place-items:center;font-size:11px}
+  .school{font-size:10px;color:#98A2B3;padding:0 8px 16px;line-height:1.5}
+  .nav{display:flex;flex-direction:column;gap:3px}
+  .nav a{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;text-decoration:none;color:#667085;font-size:12px}
+  .nav a.on{background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .side .foot{margin-top:auto;padding:10px 8px;font-size:10px;color:#98A2B3;line-height:1.6;border-top:1px solid var(--line)}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .top{height:54px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:10px}
+  .top h2{font-size:14px;margin:0}
+  .top .crumb{font-size:10.5px;color:#98A2B3}
+  .top .right{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:10.5px;color:#667085}
+  .me{width:28px;height:28px;border-radius:50%;background:#0F172A;color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700}
+  .body{padding:16px 18px 22px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+  .kpi small{font-size:10.5px;color:var(--sub)}
+  .kpi b{display:block;font-size:21px;margin:5px 0 2px}
+  .kpi span{font-size:10px;color:#98A2B3}
+  .kpi .g{color:var(--teal)}
+  .kpi .a{color:var(--amber)}
+  .cols{display:grid;grid-template-columns:1.45fr 1fr;gap:12px;margin-top:12px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .ph{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .ph h3{font-size:12.5px;margin:0}
+  .ph a{font-size:10.5px;color:var(--brand);text-decoration:none}
+  .chart{padding:16px 16px 12px;display:flex;align-items:flex-end;gap:14px;height:190px}
+  .chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+  .chart .bars{display:flex;gap:4px;align-items:flex-end;height:100%;width:100%;justify-content:center}
+  .chart .bars i{width:14px;border-radius:4px 4px 1px 1px;background:#DCE7FF}
+  .chart .bars i.b{background:#2F6BFF}
+  .chart small{font-size:9.5px;color:#98A2B3}
+  .legend{display:flex;gap:12px;font-size:9.5px;color:#667085;padding:0 16px 12px}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+  table{width:100%;border-collapse:collapse;font-size:11px}
+  th{text-align:left;color:#98A2B3;font-weight:500;font-size:10px;padding:9px 12px;background:#FAFBFC;border-bottom:1px solid var(--line)}
+  td{padding:10px 12px;border-bottom:1px solid #F2F4F8}
+  tr:last-child td{border-bottom:none}
+  .badge{display:inline-block;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:99px}
+  .b-green{background:#E7F7F2;color:#0B7F6C}
+  .b-amber{background:#FFF5E5;color:#B45309}
+  .b-blue{background:#EAF0FF;color:#2F6BFF}
+  .b-gray{background:#F2F4F7;color:#667085}
+  .tasks{padding:4px 14px}
+  .task{display:flex;gap:9px;padding:11px 0;border-bottom:1px solid #F2F4F8;font-size:11px}
+  .task:last-child{border-bottom:none}
+  .task .dot{width:6px;height:6px;border-radius:50%;margin-top:4px;flex:none}
+  .task p{margin:3px 0 0;font-size:10px;color:#98A2B3}
+  .gw{display:flex;align-items:center;gap:12px;padding:14px}
+  .gw .state{width:44px;height:44px;border-radius:50%;background:#E7F7F2;color:#0B7F6C;display:grid;place-items:center;font-size:16px;font-weight:700}
+  .gw h4{margin:0;font-size:12.5px}
+  .gw p{margin:3px 0 0;font-size:10px;color:#98A2B3}
+  .gw .num{margin-left:auto;text-align:right;font-size:10px;color:#98A2B3;line-height:1.7}
+  .gw .num b{display:block;font-size:15px;color:#111827}
+  .enc{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--line)}
+  .enc div{padding:11px 14px;border-right:1px solid var(--line)}
+  .enc div:last-child{border-right:none}
+  .enc small{display:block;font-size:9.5px;color:#98A2B3}
+  .enc b{font-size:11.5px;font-weight:600}
+  .btn{display:inline-block;padding:6px 10px;border-radius:7px;font-size:10px;font-weight:600;text-decoration:none}
+  .btn.p{background:var(--brand);color:#fff}
+  .btn.g{background:#F2F4F7;color:#475467}
+  .report-card{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid #F2F4F8;font-size:11px}
+  .report-card:last-child{border-bottom:none}
+  .report-card .ic{width:32px;height:32px;border-radius:9px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-size:12px;flex:none}
+  .report-card p{margin:2px 0 0;font-size:9.5px;color:#98A2B3}
+  .note{font-size:10px;color:#98A2B3;line-height:1.6;padding:10px 14px;background:#FAFBFC;border-top:1px solid var(--line)}
+  @media(max-width:960px){.side{display:none}.kpis{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}}
+  @media(max-width:560px){body{padding:14px 8px}.kpis{grid-template-columns:1fr 1fr}.chart{gap:7px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>S4a 校级管理端 · Web 原型</h1>
+  <p class="lead">校长 / 信息管理员视角 · 校级驾驶舱、组织账号、私域网关与导出审批　｜　默认聚合，不下钻个人</p>
+
+  <!-- S4a-01 驾驶舱 -->
+  <div class="browser">
+    <div class="chrome"><span class="cd" style="background:#FF6058"></span><span class="cd" style="background:#FFBD2E"></span><span class="cd" style="background:#28C840"></span><span class="url">admin.tap.edu.cn / school / dashboard</span></div>
+    <div class="app">
+      <aside class="side">
+        <div class="brand"><span class="logo">T</span>TAP 校级管理</div>
+        <div class="school">云栖实验中学<br>完全中学 · 1,286 名学生</div>
+        <nav class="nav">
+          <a class="on" href="#"><span>▦</span>校级驾驶舱</a>
+          <a href="#"><span>◉</span>预警处置台账</a>
+          <a href="#"><span>▤</span>测评与普查</a>
+          <a href="#"><span>☺</span>组织与账号</a>
+          <a href="#"><span>⇄</span>数据网关</a>
+          <a href="#"><span>⇩</span>导出与审批</a>
+          <a href="#"><span>▥</span>迎检材料</a>
+        </nav>
+        <div class="foot">当前身份：信息管理员<br>李老师 · 最近登录 09:12</div>
+      </aside>
+      <div class="main">
+        <div class="top"><h2>校级驾驶舱</h2><span class="crumb">2026 秋季学期</span><div class="right"><span>数据更新 2 分钟前</span><div class="me">李</div></div></div>
+        <div class="body">
+          <div class="kpis">
+            <div class="kpi"><small>学生覆盖</small><b>1,286</b><span>32 个班级 · 100%</span></div>
+            <div class="kpi"><small>测评完成率</small><b>94.2%</b><span class="g">↑ 2.1% 较上学期</span></div>
+            <div class="kpi"><small>预警处置率</small><b>96.8%</b><span class="g">3 件处置中 · 0 超时</span></div>
+            <div class="kpi"><small>本学期会商</small><b>12</b><span class="a">中高风险覆盖 80%</span></div>
+          </div>
+          <div class="cols">
+            <div class="panel">
+              <div class="ph"><h3>近 6 个月测评与预警</h3><a href="#">导出图表</a></div>
+              <div class="chart">
+                <div class="col"><div class="bars"><i class="b" style="height:58%"></i><i style="height:40%"></i></div><small>7 月</small></div>
+                <div class="col"><div class="bars"><i class="b" style="height:72%"></i><i style="height:46%"></i></div><small>8 月</small></div>
+                <div class="col"><div class="bars"><i class="b" style="height:88%"></i><i style="height:62%"></i></div><small>9 月</small></div>
+                <div class="col"><div class="bars"><i class="b" style="height:94%"></i><i style="height:70%"></i></div><small>10 月</small></div>
+                <div class="col"><div class="bars"><i class="b" style="height:97%"></i><i style="height:66%"></i></div><small>11 月</small></div>
+                <div class="col"><div class="bars"><i class="b" style="height:94%"></i><i style="height:58%"></i></div><small>12 月</small></div>
+              </div>
+              <div class="legend"><span><i style="background:#2F6BFF"></i>测评完成率</span><span><i style="background:#DCE7FF"></i>预警处置量（归一）</span></div>
+            </div>
+            <div class="panel">
+              <div class="ph"><h3>待办与提醒</h3><a href="#">全部</a></div>
+              <div class="tasks">
+                <div class="task"><span class="dot" style="background:#E5484D"></span><div><b>1 件红色预警处置中</b><p>心理老师已介入 · 需校领导知悉</p></div></div>
+                <div class="task"><span class="dot" style="background:#F59E0B"></span><div><b>初二(3) 班测评完成率 92%</b><p>低于校级目标 95%</p></div></div>
+                <div class="task"><span class="dot" style="background:#2F6BFF"></span><div><b>2 项数据导出待审批</b><p>区教育局督导材料 · 教务处</p></div></div>
+                <div class="task"><span class="dot" style="background:#0FA98F"></span><div><b>期末迎检材料可生成</b><p>模板已更新至 2026 版</p></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:12px">
+            <div class="ph"><h3>账号与角色分布</h3><a href="#">管理账号</a></div>
+            <table>
+              <tr><th>部门/角色</th><th>账号数</th><th>已启用</th><th>最近活跃</th><th>权限范围</th><th>状态</th></tr>
+              <tr><td>心理发展中心</td><td>6</td><td>6</td><td>今天</td><td>全校个案与档案</td><td><span class="badge b-green">正常</span></td></tr>
+              <tr><td>班主任</td><td>32</td><td>31</td><td>今天</td><td>本班看板与上报</td><td><span class="badge b-green">正常</span></td></tr>
+              <tr><td>校领导</td><td>4</td><td>4</td><td>本周</td><td>校级汇总与台账</td><td><span class="badge b-green">正常</span></td></tr>
+              <tr><td>信息中心</td><td>2</td><td>2</td><td>今天</td><td>账号、SSO、审计</td><td><span class="badge b-blue">管理员</span></td></tr>
+              <tr><td>家委会（只读）</td><td>3</td><td>0</td><td>—</td><td>无</td><td><span class="badge b-gray">未启用</span></td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="font-size:12px;color:#667085;margin:-2px 4px 26px;display:flex;justify-content:space-between"><span><b style="color:#111827">S4a-01</b> 校级驾驶舱</span><span>覆盖率 · 处置率 · 账号</span></div>
+
+  <!-- S4a-02 网关与导出 -->
+  <div class="browser">
+    <div class="chrome"><span class="cd" style="background:#FF6058"></span><span class="cd" style="background:#FFBD2E"></span><span class="cd" style="background:#28C840"></span><span class="url">admin.tap.edu.cn / school / gateway</span></div>
+    <div class="app">
+      <aside class="side">
+        <div class="brand"><span class="logo">T</span>TAP 校级管理</div>
+        <div class="school">云栖实验中学<br>私域节点 · 已启用</div>
+        <nav class="nav">
+          <a href="#"><span>▦</span>校级驾驶舱</a>
+          <a href="#"><span>◉</span>预警处置台账</a>
+          <a href="#"><span>▤</span>测评与普查</a>
+          <a href="#"><span>☺</span>组织与账号</a>
+          <a class="on" href="#"><span>⇄</span>数据网关</a>
+          <a href="#"><span>⇩</span>导出与审批</a>
+          <a href="#"><span>▥</span>迎检材料</a>
+        </nav>
+        <div class="foot">部署形态：校级私域<br>数据不出校 · 加密上行</div>
+      </aside>
+      <div class="main">
+        <div class="top"><h2>数据网关</h2><span class="crumb">加密上行 · 断点续传</span><div class="right"><span>心跳正常</span><div class="me">李</div></div></div>
+        <div class="body">
+          <div class="panel">
+            <div class="gw">
+              <div class="state">✓</div>
+              <div><h4>网关运行正常</h4><p>最后同步 2 分钟前 · 版本 v1.0.3 · 证书有效期至 2027-06-30</p></div>
+              <div class="num"><b>0</b>待补传 / 失败</div>
+            </div>
+            <div class="enc">
+              <div><small>上行加密</small><b>SM2 + SM4 信封加密</b></div>
+              <div><small>字段过滤</small><b>12 类敏感字段本地脱敏</b></div>
+              <div><small>离线缓存</small><b>支持 72 小时断点续传</b></div>
+            </div>
+          </div>
+          <div class="cols" style="margin-top:12px">
+            <div class="panel">
+              <div class="ph"><h3>导出审批</h3><a href="#">导出记录</a></div>
+              <table>
+                <tr><th>申请部门</th><th>用途</th><th>范围</th><th>状态</th><th></th></tr>
+                <tr><td>区教育局督导室</td><td>年度督导材料</td><td>校级汇总</td><td><span class="badge b-amber">待审批</span></td><td><a class="btn p" href="#">审批</a></td></tr>
+                <tr><td>教务处</td><td>学期教学质量分析</td><td>班级汇总</td><td><span class="badge b-amber">待审批</span></td><td><a class="btn p" href="#">审批</a></td></tr>
+                <tr><td>心理发展中心</td><td>个案转介</td><td>单个个案</td><td><span class="badge b-green">已通过</span></td><td><a class="btn g" href="#">查看</a></td></tr>
+              </table>
+              <div class="note">导出默认脱敏并加水印；个人级数据需事件触发与双人复核，审批记录同步审计日志。</div>
+            </div>
+            <div class="panel">
+              <div class="ph"><h3>迎检材料</h3><a href="#">模板库</a></div>
+              <div class="report-card"><div class="ic">▥</div><div><b>2026 年度心理健康工作报告</b><p>含覆盖率、处置率、会商与培训记录</p></div><a class="btn p" style="margin-left:auto" href="#">生成</a></div>
+              <div class="report-card"><div class="ic">▥</div><div><b>学期普查分析报告</b><p>按年级、班级汇总，自动附图表</p></div><a class="btn g" style="margin-left:auto" href="#">生成</a></div>
+              <div class="report-card"><div class="ic">▥</div><div><b>危机处置台账</b><p>事件级记录，默认不含个人隐私</p></div><a class="btn g" style="margin-left:auto" href="#">生成</a></div>
+              <div class="note">报告生成后进入审核队列，校领导确认后方可导出或上报。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="font-size:12px;color:#667085;margin:-2px 4px 0;display:flex;justify-content:space-between"><span><b style="color:#111827">S4a-02</b> 网关与导出</span><span>加密上行 · 审批 · 迎检</span></div>
+</div>
+</body>
+</html>

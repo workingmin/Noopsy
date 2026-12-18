@@ -8,6 +8,7 @@
 | 04 | [access-systems.md](./access-systems.md) | 接入系统划分（7 个端、S4 拆分、SaaS 与隔离） | v0.3 |
 | 05 | [functional-spec.md](./functional-spec.md) | v1.0 功能需求规格（8 大功能域、验收指标） | v1.0 |
 | 06 | [architecture.md](./architecture.md) | 系统架构（部署、数据、L1/L2/L3 模型接入） | v1.0 |
+| 07 | [prototypes/index.html](./prototypes/index.html) | 7 个终端高保真原型（HTML，MPE 可直接预览） | v0.1 |
 
 ## 项目范围
 

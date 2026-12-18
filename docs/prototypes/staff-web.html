@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S3 教职工端 · 原型</title>
+<style>
+  :root{--ink:#111827;--sub:#667085;--line:#E9EDF5;--bg:#F5F7FB;--card:#fff;--brand:#2F6BFF;--brand-soft:#EAF0FF;--teal:#0FA98F;--amber:#F59E0B;--red:#E5484D;--side:#0F172A}
+  *{box-sizing:border-box}
+  body{margin:0;background:#E9EEF7;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);padding:34px 22px 60px}
+  .wrap{max-width:1240px;margin:0 auto}
+  h1{font-size:23px;margin:0 0 6px}
+  .lead{margin:0 0 24px;color:#5B6577;font-size:13px}
+  .browser{background:#fff;border:1px solid #DCE3EF;border-radius:14px;overflow:hidden;box-shadow:0 18px 44px rgba(16,24,40,.12);margin-bottom:14px}
+  .chrome{height:40px;background:#F7F8FA;border-bottom:1px solid #E9EDF5;display:flex;align-items:center;gap:6px;padding:0 14px}
+  .cd{width:10px;height:10px;border-radius:50%}
+  .url{flex:1;max-width:440px;margin:0 auto;background:#fff;border:1px solid #E6EAF2;border-radius:99px;padding:4px 14px;font-size:10.5px;color:#98A2B3;text-align:center}
+  .app{display:flex;min-height:640px;background:var(--bg)}
+  .side{width:196px;flex:none;background:var(--side);color:#CBD5E1;padding:16px 12px;display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;gap:9px;padding:4px 8px 18px;color:#fff;font-weight:700;font-size:13px}
+  .brand .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#2F6BFF,#7C5CFC);display:grid;place-items:center;font-size:11px}
+  .nav{display:flex;flex-direction:column;gap:3px}
+  .nav a{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;text-decoration:none;color:#94A3B8;font-size:12px}
+  .nav a .i{width:17px;text-align:center;font-size:12px}
+  .nav a.on{background:#1E293B;color:#fff}
+  .nav a .badge{margin-left:auto;background:#E5484D;color:#fff;font-size:9px;border-radius:99px;padding:1px 6px}
+  .side .foot{margin-top:auto;font-size:10px;color:#64748B;padding:10px 8px;line-height:1.6}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .top{height:54px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:12px}
+  .top h2{font-size:14px;margin:0}
+  .top .crumb{font-size:10.5px;color:#98A2B3;margin-left:4px}
+  .search{margin-left:auto;background:#F4F6FA;border-radius:8px;padding:6px 12px;font-size:11px;color:#98A2B3;width:190px}
+  .bell{width:28px;height:28px;border-radius:8px;background:#F4F6FA;display:grid;place-items:center;font-size:12px;color:#475467}
+  .me{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#0FA98F,#2F6BFF);color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700}
+  .body{padding:16px 18px 22px;overflow:hidden}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+  .kpi small{font-size:10.5px;color:var(--sub);display:flex;align-items:center;gap:5px}
+  .kpi b{display:block;font-size:21px;margin:5px 0 2px;letter-spacing:-.01em}
+  .kpi span{font-size:10px;color:#98A2B3}
+  .kpi .up{color:var(--teal)}
+  .kpi .warn{color:var(--amber)}
+  .cols{display:grid;grid-template-columns:1.55fr 1fr;gap:12px;margin-top:12px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .ph{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .ph h3{font-size:12.5px;margin:0}
+  .ph a{font-size:10.5px;color:var(--brand);text-decoration:none}
+  table{width:100%;border-collapse:collapse;font-size:11px}
+  th{text-align:left;color:#98A2B3;font-weight:500;font-size:10px;padding:9px 12px;background:#FAFBFC;border-bottom:1px solid var(--line)}
+  td{padding:10px 12px;border-bottom:1px solid #F2F4F8}
+  tr:last-child td{border-bottom:none}
+  .badge{display:inline-block;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:99px}
+  .b-red{background:#FDECEC;color:#C0392B}
+  .b-amber{background:#FFF5E5;color:#B45309}
+  .b-blue{background:#EAF0FF;color:#2F6BFF}
+  .b-green{background:#E7F7F2;color:#0B7F6C}
+  .who{display:flex;align-items:center;gap:8px}
+  .who .a{width:24px;height:24px;border-radius:50%;background:#EEF2F9;display:grid;place-items:center;font-size:9px;font-weight:700;color:#475467}
+  .task{display:flex;gap:9px;align-items:flex-start;padding:11px 14px;border-bottom:1px solid #F2F4F8;font-size:11px}
+  .task:last-child{border-bottom:none}
+  .task .t{width:6px;height:6px;border-radius:50%;margin-top:4px;flex:none}
+  .task p{margin:3px 0 0;font-size:10px;color:#98A2B3}
+  .bars{padding:12px 14px}
+  .bar-row{display:flex;align-items:center;gap:9px;font-size:10.5px;margin-bottom:9px}
+  .bar-row .n{width:56px;color:#475467;flex:none}
+  .bar-row .track{flex:1;height:7px;border-radius:99px;background:#F0F3F8;overflow:hidden}
+  .bar-row .track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2F6BFF,#7CA6FF)}
+  .bar-row b{width:34px;text-align:right;font-size:10.5px;font-weight:600}
+  .class-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .select{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:11px;color:#344054}
+  .legend{margin-left:auto;display:flex;gap:10px;font-size:10px;color:var(--sub)}
+  .legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+  .board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .col{background:#F7F9FD;border:1px solid #EDF0F6;border-radius:12px;padding:10px}
+  .col h4{margin:0 0 8px;font-size:11.5px;display:flex;align-items:center;gap:6px}
+  .col h4 span{margin-left:auto;font-size:10px;color:#98A2B3;font-weight:400}
+  .stu{background:#fff;border:1px solid #EDF0F6;border-radius:9px;padding:9px;margin-bottom:7px}
+  .stu:last-child{margin-bottom:0}
+  .stu .nm{font-size:11px;font-weight:600;display:flex;align-items:center;gap:6px}
+  .stu p{margin:3px 0 0;font-size:10px;color:#98A2B3;line-height:1.5}
+  .stu .act{margin-top:6px;font-size:10px;color:var(--brand)}
+  .stu.hot{border-color:#F7C6C6;background:#FFF9F9}
+  .stu.warm{border-color:#FBE2B7;background:#FFFCF5}
+  .stu.calm{border-color:#C9EDE3;background:#F8FEFC}
+  .sidecard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-top:10px}
+  .sidecard h4{margin:0 0 7px;font-size:11.5px}
+  .sidecard p{margin:0;font-size:10.5px;color:var(--sub);line-height:1.65}
+  .saybox{background:#F7F9FF;border-left:3px solid var(--brand);border-radius:0 8px 8px 0;padding:9px 10px;font-size:10.5px;line-height:1.65;color:#344054;margin-top:7px}
+  .drawer-head{display:flex;align-items:flex-start;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+  .drawer-head .big{width:44px;height:44px;border-radius:50%;background:#EEF2F9;display:grid;place-items:center;font-weight:700;color:#475467}
+  .drawer-head h3{margin:0;font-size:15px}
+  .drawer-head p{margin:3px 0 0;font-size:10.5px;color:var(--sub)}
+  .drawer-head .right{margin-left:auto;text-align:right}
+  .tabs{display:flex;gap:16px;border-bottom:1px solid var(--line);margin:14px 0 0;font-size:11.5px}
+  .tabs a{padding:9px 2px;text-decoration:none;color:#667085;border-bottom:2px solid transparent}
+  .tabs a.on{color:var(--brand);border-color:var(--brand);font-weight:600}
+  .timeline{padding:14px 4px}
+  .tl{display:flex;gap:10px;padding-bottom:14px;position:relative}
+  .tl::before{content:"";position:absolute;left:7px;top:16px;bottom:-2px;width:1px;background:#E6EAF2}
+  .tl:last-child::before{display:none}
+  .tl .d{width:15px;height:15px;border-radius:50%;border:3px solid #fff;background:#2F6BFF;box-shadow:0 0 0 1px #C9D6FF;flex:none;margin-top:2px}
+  .tl .d.red{background:#E5484D;box-shadow:0 0 0 1px #F7C6C6}
+  .tl .d.green{background:#0FA98F;box-shadow:0 0 0 1px #C9EDE3}
+  .tl b{font-size:11px;display:block}
+  .tl small{font-size:9.5px;color:#98A2B3}
+  .tl p{margin:3px 0 0;font-size:10.5px;color:#475467;line-height:1.6}
+  .btn{display:inline-block;padding:7px 12px;border-radius:8px;font-size:10.5px;font-weight:600;text-decoration:none}
+  .btn.p{background:var(--brand);color:#fff}
+  .btn.g{background:#F2F4F7;color:#475467}
+  .btn.r{background:#E5484D;color:#fff}
+  @media(max-width:960px){.side{display:none}.kpis{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}.board{grid-template-columns:1fr}}
+  @media(max-width:560px){body{padding:14px 8px}.kpis{grid-template-columns:1fr 1fr}.search{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>S3 教职工端 · Web 原型</h1>
+  <p class="lead">心理老师 / 班主任 / 校领导共用一端，按角色切换视图　｜　教师只看到结论与动作，不展示原始作答与咨询内容</p>
+
+  <!-- S3-01 心理老师工作台 -->
+  <div class="browser">
+    <div class="chrome"><span class="cd" style="background:#FF6058"></span><span class="cd" style="background:#FFBD2E"></span><span class="cd" style="background:#28C840"></span><span class="url">tap.edu.cn / workbench</span></div>
+    <div class="app">
+      <aside class="side">
+        <div class="brand"><span class="logo">T</span>TAP 校园</div>
+        <nav class="nav">
+          <a class="on" href="#"><span class="i">▦</span>工作台</a>
+          <a href="#"><span class="i">▤</span>测评与普查</a>
+          <a href="#"><span class="i">◉</span>预警与个案<span class="badge">3</span></a>
+          <a href="#"><span class="i">☺</span>班级看板</a>
+          <a href="#"><span class="i">✉</span>家校沟通</a>
+          <a href="#"><span class="i">▥</span>报告与台账</a>
+        </nav>
+        <div class="foot">云栖实验中学<br>心理发展中心 · 周老师</div>
+      </aside>
+      <div class="main">
+        <div class="top"><h2>工作台</h2><span class="crumb">2026 年 12 月 18 日 · 周五</span><div class="search">搜索学生 / 个案编号</div><div class="bell"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></div><div class="me">周</div></div>
+        <div class="body">
+          <div class="kpis">
+            <div class="kpi"><small>在校学生</small><b>1,286</b><span>32 个班级 · 覆盖率 100%</span></div>
+            <div class="kpi"><small>本学期测评完成率</small><b>94.2%</b><span class="up">↑ 2.1% 较上学期</span></div>
+            <div class="kpi"><small>待处置预警</small><b style="color:#E5484D">3</b><span class="warn">1 红 · 2 橙 · 平均响应 6h</span></div>
+            <div class="kpi"><small>本月结案</small><b>18</b><span>回访完成率 100%</span></div>
+          </div>
+          <div class="cols">
+            <div class="panel">
+              <div class="ph"><h3>预警队列</h3><a href="#">查看全部 ›</a></div>
+              <table>
+                <tr><th>学生</th><th>风险</th><th>来源</th><th>等待</th><th>负责人</th><th></th></tr>
+                <tr><td><div class="who"><span class="a">林</span>林** · 初二(3)</div></td><td><span class="badge b-red">红色</span></td><td>AI 对话</td><td>12 分钟</td><td>周老师</td><td><a class="btn p" href="#">处置</a></td></tr>
+                <tr><td><div class="who"><span class="a">陈</span>陈** · 高一(2)</div></td><td><span class="badge b-amber">橙色</span></td><td>量表 + 上报</td><td>3 小时</td><td>周老师</td><td><a class="btn g" href="#">复核</a></td></tr>
+                <tr><td><div class="who"><span class="a">王</span>王** · 初三(5)</div></td><td><span class="badge b-amber">橙色</span></td><td>教师上报</td><td>5 小时</td><td>李老师</td><td><a class="btn g" href="#">复核</a></td></tr>
+                <tr><td><div class="who"><span class="a">赵</span>赵** · 高二(1)</div></td><td><span class="badge b-blue">黄色</span></td><td>缺勤行为</td><td>1 天</td><td>李老师</td><td><a class="btn g" href="#">跟进</a></td></tr>
+              </table>
+            </div>
+            <div>
+              <div class="panel">
+                <div class="ph"><h3>班级测评完成率</h3><a href="#">导出</a></div>
+                <div class="bars">
+                  <div class="bar-row"><span class="n">初二(1)</span><div class="track"><i style="width:100%"></i></div><b>100%</b></div>
+                  <div class="bar-row"><span class="n">初二(2)</span><div class="track"><i style="width:97%"></i></div><b>97%</b></div>
+                  <div class="bar-row"><span class="n">初二(3)</span><div class="track"><i style="width:92%;background:#F59E0B"></i></div><b>92%</b></div>
+                  <div class="bar-row"><span class="n">初三(5)</span><div class="track"><i style="width:88%;background:#F59E0B"></i></div><b>88%</b></div>
+                  <div class="bar-row"><span class="n">高一(2)</span><div class="track"><i style="width:82%;background:#E5484D"></i></div><b>82%</b></div>
+                </div>
+              </div>
+              <div class="panel" style="margin-top:10px">
+                <div class="ph"><h3>今日待办</h3><a href="#">全部</a></div>
+                <div class="task"><span class="t" style="background:#E5484D"></span><div><b>林** 红色预警处置</b><p>10:20 触发 · 需 24h 内复核</p></div></div>
+                <div class="task"><span class="t" style="background:#F59E0B"></span><div><b>初二(3) 班普查催办</b><p>尚有 3 人未完成</p></div></div>
+                <div class="task"><span class="t" style="background:#2F6BFF"></span><div><b>陈** 个案会商</b><p>15:00 · 班主任 + 家长</p></div></div>
+                <div class="task"><span class="t" style="background:#0FA98F"></span><div><b>本周结案回访</b><p>4 个个案待回访</p></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="caption" style="font-size:12px;color:#667085;margin:-4px 4px 26px;display:flex;justify-content:space-between"><span><b style="color:#111827">S3-01</b> 心理老师工作台</span><span>预警队列 · 完成率 · 待办</span></div>
+
+  <!-- S3-02 班级看板 -->
+  <div class="browser">
+    <div class="chrome"><span class="cd" style="background:#FF6058"></span><span class="cd" style="background:#FFBD2E"></span><span class="cd" style="background:#28C840"></span><span class="url">tap.edu.cn / class / 初二(3)</span></div>
+    <div class="app">
+      <aside class="side">
+        <div class="brand"><span class="logo">T</span>TAP 校园</div>
+        <nav class="nav">
+          <a href="#"><span class="i">▦</span>工作台</a>
+          <a href="#"><span class="i">▤</span>测评与普查</a>
+          <a href="#"><span class="i">◉</span>预警与个案<span class="badge">3</span></a>
+          <a class="on" href="#"><span class="i">☺</span>班级看板</a>
+          <a href="#"><span class="i">✉</span>家校沟通</a>
+        </nav>
+        <div class="foot">当前身份：班主任<br>初二(3) 班 · 王老师</div>
+      </aside>
+      <div class="main">
+        <div class="top"><h2>班级看板</h2><span class="crumb">初二(3) 班 · 42 人</span><div class="search">搜索学生</div><div class="bell"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></div><div class="me">王</div></div>
+        <div class="body">
+          <div class="class-head">
+            <span class="select">初二(3) 班 ▾</span>
+            <span class="select">本周 ▾</span>
+            <div class="legend"><span><i style="background:#E5484D"></i>需关注</span><span><i style="background:#F59E0B"></i>留意</span><span><i style="background:#0FA98F"></i>状态平稳</span></div>
+          </div>
+          <div class="board">
+            <div class="col">
+              <h4><span style="color:#E5484D">●</span> 需关注<span>2 人</span></h4>
+              <div class="stu hot"><div class="nm">林** <span class="badge b-red">红色</span></div><p>AI 对话出现持续低落表达 · 心理老师已接手</p><div class="act">查看处置进度 ›</div></div>
+              <div class="stu hot"><div class="nm">周** <span class="badge b-red">红色</span></div><p>连续 3 天缺勤 · 已联系家长</p><div class="act">补充观察 ›</div></div>
+            </div>
+            <div class="col">
+              <h4><span style="color:#F59E0B">●</span> 留意<span>5 人</span></h4>
+              <div class="stu warm"><div class="nm">陈** <span class="badge b-amber">橙色</span></div><p>量表提示睡眠困扰 · 建议本周谈话</p><div class="act">查看话术 ›</div></div>
+              <div class="stu warm"><div class="nm">王** <span class="badge b-amber">橙色</span></div><p>近期课堂参与度下降</p><div class="act">查看话术 ›</div></div>
+              <div class="stu warm"><div class="nm">李** <span class="badge b-blue">黄色</span></div><p>自述与同学有冲突</p><div class="act">查看话术 ›</div></div>
+            </div>
+            <div class="col">
+              <h4><span style="color:#0FA98F">●</span> 状态平稳<span>35 人</span></h4>
+              <div class="stu calm"><div class="nm">赵**</div><p>本周情绪记录平稳</p></div>
+              <div class="stu calm"><div class="nm">孙**</div><p>完成「考前放松」练习 3 次</p></div>
+              <div class="stu calm"><div class="nm">吴**</div><p>主动与家长沟通 1 次</p></div>
+              <div class="stu calm" style="text-align:center;color:#98A2B3"><p style="margin:2px 0">另有 32 人 · 查看全部</p></div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+            <div class="sidecard"><h4>一键上报</h4><p>记录你观察到的变化，30 秒完成。只需描述看到的现象，不需要下判断。</p><div style="margin-top:9px"><a class="btn p" href="#">＋ 新建观察</a></div></div>
+            <div class="sidecard"><h4>沟通话术卡</h4><p>「我注意到你最近上课有点累，是发生什么事了吗？不用急着回答，想说的时候可以找我。」</p><div class="saybox">按情境选择：情绪低落 / 拒绝上学 / 同伴冲突 / 家庭变故</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="caption" style="font-size:12px;color:#667085;margin:-4px 4px 26px;display:flex;justify-content:space-between"><span><b style="color:#111827">S3-02</b> 班主任班级看板</span><span>红黄绿 · 上报 · 话术</span></div>
+
+  <!-- S3-03 个案详情 -->
+  <div class="browser">
+    <div class="chrome"><span class="cd" style="background:#FF6058"></span><span class="cd" style="background:#FFBD2E"></span><span class="cd" style="background:#28C840"></span><span class="url">tap.edu.cn / cases / CASE-20261218-0031</span></div>
+    <div class="app">
+      <aside class="side">
+        <div class="brand"><span class="logo">T</span>TAP 校园</div>
+        <nav class="nav">
+          <a href="#"><span class="i">▦</span>工作台</a>
+          <a href="#"><span class="i">▤</span>测评与普查</a>
+          <a class="on" href="#"><span class="i">◉</span>预警与个案<span class="badge">3</span></a>
+          <a href="#"><span class="i">☺</span>班级看板</a>
+          <a href="#"><span class="i">✉</span>家校沟通</a>
+        </nav>
+        <div class="foot">个案编号<br>CASE-20261218-0031</div>
+      </aside>
+      <div class="main">
+        <div class="top"><h2>个案详情</h2><span class="crumb">林** · 初二(3) 班</span><div class="search">搜索</div><div class="bell"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></div><div class="me">周</div></div>
+        <div class="body">
+          <div class="drawer-head">
+            <div class="big">林</div>
+            <div><h3>林** <span class="badge b-red">红色预警</span></h3><p>14 岁 · 初二(3) 班 · 监护人：林女士（已授权）</p><p>触发：AI 对话连续出现「不想活了」表达 · 2026-12-18 10:20</p></div>
+            <div class="right"><div style="font-size:10px;color:#98A2B3">剩余处置时限</div><div style="font-size:18px;font-weight:700;color:#E5484D">18h 42m</div><div style="margin-top:7px"><a class="btn r" href="#">启动危机预案</a></div></div>
+          </div>
+          <div class="tabs"><a class="on" href="#">处置时间线</a><a href="#">测评与档案</a><a href="#">会商记录</a><a href="#">服务单</a><a href="#">操作日志</a></div>
+          <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-top:12px">
+            <div class="panel">
+              <div class="ph"><h3>处置时间线</h3><a href="#">添加记录</a></div>
+              <div class="timeline" style="padding:14px">
+                <div class="tl"><span class="d red"></span><div><b>系统生成红色预警</b><small>10:20 · 平台辅助</small><p>AI 对话风险判定：高 · 依据「不想活了」「没有意义」；已同步值守坐席。</p></div></div>
+                <div class="tl"><span class="d"></span><div><b>值班坐席电话触达心理老师</b><small>10:23 · 平台值守</small><p>3 分钟内接通，确认启动危机预案。</p></div></div>
+                <div class="tl"><span class="d green"></span><div><b>心理老师完成初步接触</b><small>10:40 · 周老师</small><p>学生在心理室，情绪稍稳定，无自伤行为。已通知监护人。</p></div></div>
+                <div class="tl"><span class="d"></span><div><b>监护人到校</b><small>11:25 · 林女士</small><p>家长已到校，同意转介至合作机构进行进一步评估。</p></div></div>
+                <div class="tl"><span class="d" style="background:#C4C9D4;box-shadow:0 0 0 1px #E6EAF2"></span><div><b>待办：机构接案确认</b><small>时限 72h</small><p>已向「云栖心理中心」派单，等待接案。</p></div></div>
+              </div>
+            </div>
+            <div>
+              <div class="panel">
+                <div class="ph"><h3>处置建议</h3></div>
+                <div style="padding:12px 14px;font-size:10.5px;line-height:1.7;color:#475467">
+                  <div style="margin-bottom:8px"><span class="badge b-red">优先</span> 确保学生当前处于安全环境，移除可自伤物品。</div>
+                  <div style="margin-bottom:8px"><span class="badge b-amber">今日</span> 与监护人完成风险告知，签署转介知情同意。</div>
+                  <div><span class="badge b-blue">本周</span> 组织班主任、家长、咨询师三方会商，明确分工。</div>
+                </div>
+              </div>
+              <div class="panel" style="margin-top:10px">
+                <div class="ph"><h3>协同</h3></div>
+                <div style="padding:12px 14px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn p" href="#">发起会商</a><a class="btn g" href="#">通知班主任</a><a class="btn g" href="#">联系家长</a><a class="btn g" href="#">转介机构</a></div>
+                <div style="padding:0 14px 13px"><div class="saybox">可见范围：心理老师、校领导（摘要）、值守坐席；班主任仅见「需关注」状态，不见对话原文。</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="caption" style="font-size:12px;color:#667085;margin:-4px 4px 0;display:flex;justify-content:space-between"><span><b style="color:#111827">S3-03</b> 个案详情</span><span>时间线 · 建议 · 会商</span></div>
+</div>
+</body>
+</html>

@@ -4,6 +4,7 @@
 > 范围：12–18 岁中学段（初中、高中、中职），区县统建为主、单校可选
 > 商业模式：v1.0 免费推广，不含支付、计费与分账
 > 上游文档：`user-segmentation.md`（角色与需求）、`access-systems.md`（7 个接入端）、`architecture.md`（系统架构）
+> 界面原型：`prototypes/index.html`（7 个终端高保真 HTML，可在 MPE 预览）
 
 ---
 

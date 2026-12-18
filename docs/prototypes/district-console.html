@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S4b 区级管理端 · 原型</title>
+<style>
+  :root{--ink:#111827;--sub:#667085;--line:#E9EDF5;--bg:#F5F7FB;--brand:#2F6BFF;--brand-soft:#EAF0FF;--teal:#0FA98F;--amber:#F59E0B;--red:#E5484D}
+  *{box-sizing:border-box}
+  body{margin:0;background:#E9EEF7;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);padding:34px 22px 60px}
+  .wrap{max-width:1240px;margin:0 auto}
+  h1{font-size:23px;margin:0 0 6px}
+  .lead{margin:0 0 24px;color:#5B6577;font-size:13px}
+  .browser{background:#fff;border:1px solid #DCE3EF;border-radius:14px;overflow:hidden;box-shadow:0 18px 44px rgba(16,24,40,.12);margin-bottom:12px}
+  .chrome{height:40px;background:#F7F8FA;border-bottom:1px solid #E9EDF5;display:flex;align-items:center;gap:6px;padding:0 14px}
+  .cd{width:10px;height:10px;border-radius:50%}
+  .url{flex:1;max-width:440px;margin:0 auto;background:#fff;border:1px solid #E6EAF2;border-radius:99px;padding:4px 14px;font-size:10.5px;color:#98A2B3;text-align:center}
+  .screen{background:radial-gradient(1200px 600px at 20% 0%,#14305E 0%,#0B1731 55%,#070F22 100%);color:#E6EDF9;padding:18px 22px 16px;min-height:620px}
+  .scr-head{display:flex;align-items:center;gap:14px;border-bottom:1px solid rgba(120,160,230,.18);padding-bottom:12px}
+  .scr-head .t{font-size:18px;font-weight:700;letter-spacing:.06em}
+  .scr-head .t small{display:block;font-size:9.5px;color:#7C93B8;font-weight:400;letter-spacing:.12em;margin-top:2px}
+  .scr-head .tabs{display:flex;gap:4px;margin-left:14px}
+  .scr-head .tabs span{font-size:10px;padding:4px 10px;border-radius:99px;color:#8FA6C8;border:1px solid rgba(120,160,230,.2)}
+  .scr-head .tabs span.on{background:rgba(47,107,255,.24);color:#BFD3FF;border-color:rgba(90,140,255,.5)}
+  .scr-head .clock{margin-left:auto;text-align:right;font-size:10px;color:#8FA6C8;line-height:1.5}
+  .scr-head .clock b{display:block;font-size:15px;color:#E6EDF9;letter-spacing:.08em}
+  .scr-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  .sk{background:linear-gradient(180deg,rgba(36,66,120,.45),rgba(16,32,64,.5));border:1px solid rgba(90,130,200,.22);border-radius:10px;padding:11px 13px;position:relative;overflow:hidden}
+  .sk::after{content:"";position:absolute;right:-20px;top:-20px;width:70px;height:70px;border-radius:50%;background:rgba(47,107,255,.12)}
+  .sk small{font-size:9.5px;color:#8FA6C8;letter-spacing:.06em}
+  .sk b{display:block;font-size:24px;margin:5px 0 2px;letter-spacing:.02em}
+  .sk b em{font-size:11px;font-style:normal;color:#8FA6C8;font-weight:400;margin-left:3px}
+  .sk span{font-size:9px;color:#6F87AC}
+  .sk .g{color:#3DD9B4}.sk .r{color:#FF7A7A}.sk .y{color:#FFC24D}
+  .scr-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-top:10px}
+  .sp{background:rgba(13,28,56,.66);border:1px solid rgba(90,130,200,.18);border-radius:10px;overflow:hidden}
+  .sph{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;border-bottom:1px solid rgba(90,130,200,.14)}
+  .sph h3{margin:0;font-size:11.5px;font-weight:600;letter-spacing:.04em}
+  .sph span{font-size:9px;color:#7089AE}
+  .school-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:11px 12px}
+  .sc{background:rgba(31,56,100,.5);border:1px solid rgba(90,130,200,.16);border-radius:7px;padding:8px;font-size:9px;color:#9FB4D3}
+  .sc b{display:block;font-size:10px;color:#DCE7F8;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sc i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px}
+  .sc .v{float:right;color:#7C93B8}
+  .sc.hot{border-color:rgba(229,72,77,.55);background:rgba(120,32,40,.32)}
+  .sc.warm{border-color:rgba(245,158,11,.4);background:rgba(110,72,16,.25)}
+  .chart2{display:flex;align-items:flex-end;gap:18px;height:150px;padding:14px 16px 8px}
+  .chart2 .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+  .chart2 .bars{display:flex;gap:5px;align-items:flex-end;height:100%;width:100%;justify-content:center}
+  .chart2 .bars i{width:16px;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#5B8CFF,#2F6BFF)}
+  .chart2 .bars i.m{background:linear-gradient(180deg,#3DD9B4,#0FA98F)}
+  .chart2 small{font-size:9px;color:#7C93B8}
+  .lg{display:flex;gap:12px;font-size:9px;color:#8FA6C8;padding:0 16px 10px}
+  .lg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+  .events{padding:4px 12px 8px}
+  .ev{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid rgba(90,130,200,.12);font-size:10px;color:#B9CBE6}
+  .ev:last-child{border-bottom:none}
+  .ev .tm{color:#6F87AC;font-size:9px;width:36px;flex:none}
+  .ev .bd{display:inline-block;font-size:8px;padding:1px 5px;border-radius:99px;margin-right:5px}
+  .ev .bd.r{background:rgba(229,72,77,.25);color:#FF9B9B}
+  .ev .bd.y{background:rgba(245,158,11,.22);color:#FFC24D}
+  .ev .bd.b{background:rgba(47,107,255,.25);color:#9DBBFF}
+  .ticker{display:flex;align-items:center;gap:10px;margin-top:10px;background:rgba(13,28,56,.7);border:1px solid rgba(90,130,200,.18);border-radius:8px;padding:7px 12px;font-size:9.5px;color:#8FA6C8;overflow:hidden;white-space:nowrap}
+  .ticker b{color:#BFD3FF;font-weight:600}
+  .app{display:flex;min-height:620px;background:var(--bg)}
+  .side{width:196px;flex:none;background:#0F172A;color:#CBD5E1;padding:16px 12px;display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;gap:9px;padding:2px 8px 16px;color:#fff;font-weight:700;font-size:13px}
+  .brand .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#7C5CFC,#2F6BFF);display:grid;place-items:center;font-size:11px}
+  .nav{display:flex;flex-direction:column;gap:3px}
+  .nav a{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;text-decoration:none;color:#94A3B8;font-size:12px}
+  .nav a.on{background:#1E293B;color:#fff}
+  .side .foot{margin-top:auto;font-size:10px;color:#64748B;padding:10px 8px;line-height:1.6}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .top{height:54px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:10px}
+  .top h2{font-size:14px;margin:0}
+  .top .crumb{font-size:10.5px;color:#98A2B3}
+  .top .right{margin-left:auto;font-size:10.5px;color:#667085;display:flex;align-items:center;gap:10px}
+  .me{width:28px;height:28px;border-radius:50%;background:#7C5CFC;color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700}
+  .body{padding:16px 18px 22px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+  .kpi small{font-size:10.5px;color:var(--sub)}
+  .kpi b{display:block;font-size:20px;margin:5px 0 2px}
+  .kpi span{font-size:10px;color:#98A2B3}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px}
+  .ph{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .ph h3{font-size:12.5px;margin:0}
+  .ph a{font-size:10.5px;color:var(--brand);text-decoration:none}
+  table{width:100%;border-collapse:collapse;font-size:11px}
+  th{text-align:left;color:#98A2B3;font-weight:500;font-size:10px;padding:9px 12px;background:#FAFBFC;border-bottom:1px solid var(--line)}
+  td{padding:10px 12px;border-bottom:1px solid #F2F4F8}
+  tr:last-child td{border-bottom:none}
+  .badge{display:inline-block;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:99px}
+  .b-red{background:#FDECEC;color:#C0392B}.b-amber{background:#FFF5E5;color:#B45309}.b-green{background:#E7F7F2;color:#0B7F6C}.b-blue{background:#EAF0FF;color:#2F6BFF}
+  .btn{display:inline-block;padding:5px 9px;border-radius:7px;font-size:10px;font-weight:600;text-decoration:none}
+  .btn.p{background:var(--brand);color:#fff}.btn.g{background:#F2F4F7;color:#475467}
+  .split{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+  .note{font-size:10px;color:#98A2B3;line-height:1.6;padding:10px 14px;background:#FAFBFC;border-top:1px solid var(--line)}
+  @media(max-width:980px){.side{display:none}.scr-kpis,.kpis{grid-template-columns:repeat(2,1fr)}.scr-grid,.split{grid-template-columns:1fr}.school-grid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:560px){body{padding:14px 8px}.school-grid{grid-template-columns:repeat(2,1fr)}.chart2{gap:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>S4b 区级管理端 · 大屏 + Web 原型</h1>
+  <p class="lead">区教育局 / 区信息中心视角 · 区域态势、督办闭环、事件上报　｜　默认聚合，样本 &lt;10 自动抑制</p>
+
+  <!-- S4b-01 大屏 -->
+  <div class="browser">
+    <div class="chrome"><span class="cd" style="background:#FF6058"></span><span class="cd" style="background:#FFBD2E"></span><span class="cd" style="background:#28C840"></span><span class="url">screen.yunqi.gov.cn / region / live</span></div>
+    <div class="screen">
+      <div class="scr-head">
+        <div class="t">云栖区心理健康态势<small>YUNQI DISTRICT · MENTAL HEALTH OVERVIEW</small></div>
+        <div class="tabs"><span class="on">实时</span><span>本周</span><span>本学期</span></div>
+        <div class="clock"><b>15:42:08</b>2026-12-18 周五 · 数据延迟 &lt;3 分钟</div>
+      </div>
+      <div class="scr-kpis">
+        <div class="sk"><small>开通学校</small><b>42<em>/ 45</em></b><span>覆盖率 93.3% · 3 所待开通</span></div>
+        <div class="sk"><small>普查覆盖率</small><b class="g">96.2<em>%</em></b><span>应测 38,420 · 实测 36,960</span></div>
+        <div class="sk"><small>今日红色预警</small><b class="r">2</b><span>均已触达 · 平均响应 3.2 分钟</span></div>
+        <div class="sk"><small>处置闭环率</small><b class="y">98.1<em>%</em></b><span>超时 0 件 · 会商覆盖 84%</span></div>
+      </div>
+      <div class="scr-grid">
+        <div>
+          <div class="sp">
+            <div class="sph"><h3>学校风险分布</h3><span>按今日预警等级着色 · 点击查看学校汇总</span></div>
+            <div class="school-grid">
+              <div class="sc hot"><b>云栖实验中学</b><i style="background:#FF6B6B"></i>红色 1<span class="v">处置中</span></div>
+              <div class="sc warm"><b>云栖二中</b><i style="background:#FFC24D"></i>橙色 2<span class="v">复核中</span></div>
+              <div class="sc"><b>云栖三中</b><i style="background:#3DD9B4"></i>平稳<span class="v">正常</span></div>
+              <div class="sc warm"><b>滨江中学</b><i style="background:#FFC24D"></i>橙色 1<span class="v">跟进中</span></div>
+              <div class="sc"><b>青禾中学</b><i style="background:#3DD9B4"></i>平稳<span class="v">正常</span></div>
+              <div class="sc"><b>明德中学</b><i style="background:#3DD9B4"></i>平稳<span class="v">正常</span></div>
+              <div class="sc hot"><b>启航中职</b><i style="background:#FF6B6B"></i>红色 1<span class="v">处置中</span></div>
+              <div class="sc"><b>云栖四中</b><i style="background:#3DD9B4"></i>平稳<span class="v">正常</span></div>
+              <div class="sc"><b>育才中学</b><i style="background:#3DD9B4"></i>平稳<span class="v">正常</span></div>
+              <div class="sc warm"><b>新城中学</b><i style="background:#FFC24D"></i>橙色 1<span class="v">复核中</span></div>
+              <div class="sc"><b>文澜中学</b><i style="background:#3DD9B4"></i>平稳<span class="v">正常</span></div>
+              <div class="sc"><b>其他 31 所</b><i style="background:#5B8CFF"></i>无红色<span class="v">展开</span></div>
+            </div>
+          </div>
+          <div class="sp" style="margin-top:10px">
+            <div class="sph"><h3>学段对比</h3><span>普查覆盖率 / 预警处置率</span></div>
+            <div class="chart2">
+              <div class="c"><div class="bars"><i style="height:92%"></i><i class="m" style="height:96%"></i></div><small>初中</small></div>
+              <div class="c"><div class="bars"><i style="height:88%"></i><i class="m" style="height:94%"></i></div><small>高中</small></div>
+              <div class="c"><div class="bars"><i style="height:81%"></i><i class="m" style="height:90%"></i></div><small>中职</small></div>
+              <div class="c"><div class="bars"><i style="height:76%"></i><i class="m" style="height:86%"></i></div><small>民办</small></div>
+            </div>
+            <div class="lg"><span><i style="background:#5B8CFF"></i>普查覆盖率</span><span><i style="background:#3DD9B4"></i>处置率</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="sp">
+            <div class="sph"><h3>今日事件</h3><span>已脱敏 · 仅事件级</span></div>
+            <div class="events">
+              <div class="ev"><span class="tm">15:28</span><div><span class="bd r">红</span>云栖实验中学 1 例 · 已联系监护人</div></div>
+              <div class="ev"><span class="tm">14:52</span><div><span class="bd y">橙</span>滨江中学 1 例 · 心理老师复核中</div></div>
+              <div class="ev"><span class="tm">13:40</span><div><span class="bd b">蓝</span>青禾中学完成全校普查 · 覆盖率 99%</div></div>
+              <div class="ev"><span class="tm">11:15</span><div><span class="bd r">红</span>启航中职 1 例 · 已转介合作机构</div></div>
+              <div class="ev"><span class="tm">10:02</span><div><span class="bd y">橙</span>新城中学 1 例 · 会商已安排</div></div>
+              <div class="ev"><span class="tm">09:30</span><div><span class="bd b">蓝</span>3 所学校完成账号开通</div></div>
+            </div>
+          </div>
+          <div class="sp" style="margin-top:10px">
+            <div class="sph"><h3>待督办</h3><span>按超时风险排序</span></div>
+            <div class="events">
+              <div class="ev"><span class="tm">超时</span><div><span class="bd r">高</span>云栖二中 · 橙色预警复核超 24h</div></div>
+              <div class="ev"><span class="tm">6h</span><div><span class="bd y">中</span>育才中学 · 普查完成率 82%</div></div>
+              <div class="ev"><span class="tm">1d</span><div><span class="bd y">中</span>文澜中学 · 会商记录未归档</div></div>
+              <div class="ev"><span class="tm">2d</span><div><span class="bd b">低</span>云栖四中 · 网关证书 30 天后到期</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ticker"><b>实时</b>全区 42 所学校在线 · 今日 AI 对话 12,486 次 · 风险识别命中 37 次 · 转人工 12 次 · 咨询履约 96.4% · 平均首字响应 1.4s</div>
+    </div>
+  </div>
+  <div style="font-size:12px;color:#667085;margin:-2px 4px 26px;display:flex;justify-content:space-between"><span><b style="color:#111827">S4b-01</b> 区域态势大屏</span><span>聚合 · 事件级 · 脱敏</span></div>
+
+  <!-- S4b-02 督办工作台 -->
+  <div class="browser">
+    <div class="chrome"><span class="cd" style="background:#FF6058"></span><span class="cd" style="background:#FFBD2E"></span><span class="cd" style="background:#28C840"></span><span class="url">admin.yunqi.gov.cn / region / supervision</span></div>
+    <div class="app">
+      <aside class="side">
+        <div class="brand"><span class="logo">T</span>TAP 区级管理</div>
+        <nav class="nav">
+          <a href="#"><span>▦</span>区域总览</a>
+          <a href="#"><span>◉</span>预警与事件</a>
+          <a class="on" href="#"><span>⚑</span>督办工作台</a>
+          <a href="#"><span>▤</span>学校对比</a>
+          <a href="#"><span>⇩</span>上报与导出</a>
+          <a href="#"><span>⚙</span>区县配置</a>
+        </nav>
+        <div class="foot">云栖区教育局<br>德育科 · 陈老师</div>
+      </aside>
+      <div class="main">
+        <div class="top"><h2>督办工作台</h2><span class="crumb">2026 年 12 月</span><div class="right"><span>待督办 7 件</span><div class="me">陈</div></div></div>
+        <div class="body">
+          <div class="kpis">
+            <div class="kpi"><small>待督办</small><b style="color:#E5484D">7</b><span>高 2 · 中 3 · 低 2</span></div>
+            <div class="kpi"><small>本月已闭环</small><b>31</b><span>平均闭环 2.4 天</span></div>
+            <div class="kpi"><small>超时率</small><b>0%</b><span>较上月 ↓ 1.2%</span></div>
+            <div class="kpi"><small>学校响应率</small><b>97.6%</b><span>42 / 43 所</span></div>
+          </div>
+          <div class="panel">
+            <div class="ph"><h3>督办清单</h3><a href="#">新建督办</a></div>
+            <table>
+              <tr><th>事项</th><th>学校</th><th>等级</th><th>时限</th><th>状态</th><th>负责人</th><th></th></tr>
+              <tr><td>橙色预警复核超时</td><td>云栖二中</td><td><span class="badge b-red">高</span></td><td>已超 6h</td><td><span class="badge b-amber">督办中</span></td><td>王校长</td><td><a class="btn p" href="#">催办</a></td></tr>
+              <tr><td>普查完成率低于 85%</td><td>育才中学</td><td><span class="badge b-amber">中</span></td><td>剩余 2 天</td><td><span class="badge b-blue">已指派</span></td><td>刘老师</td><td><a class="btn g" href="#">查看</a></td></tr>
+              <tr><td>会商记录未归档</td><td>文澜中学</td><td><span class="badge b-amber">中</span></td><td>剩余 3 天</td><td><span class="badge b-blue">已指派</span></td><td>赵老师</td><td><a class="btn g" href="#">查看</a></td></tr>
+              <tr><td>网关证书即将到期</td><td>云栖四中</td><td><span class="badge b-blue">低</span></td><td>30 天</td><td><span class="badge b-green">已通知</span></td><td>信息中心</td><td><a class="btn g" href="#">查看</a></td></tr>
+              <tr><td>3 所学校未开通账号</td><td>—</td><td><span class="badge b-blue">低</span></td><td>本学期</td><td><span class="badge b-green">跟进中</span></td><td>陈老师</td><td><a class="btn g" href="#">查看</a></td></tr>
+            </table>
+            <div class="note">督办只针对学校与事项，不展示学生个人；如需事件级详情，走事件上报与授权流程。</div>
+          </div>
+          <div class="split" style="margin-top:12px">
+            <div class="panel" style="margin-top:0">
+              <div class="ph"><h3>学校对比</h3><a href="#">全部学校</a></div>
+              <table>
+                <tr><th>学校</th><th>普查率</th><th>处置率</th><th>会商</th><th>趋势</th></tr>
+                <tr><td>云栖实验中学</td><td>94.2%</td><td>96.8%</td><td>12</td><td><span class="badge b-green">↑</span></td></tr>
+                <tr><td>云栖二中</td><td>91.5%</td><td>88.2%</td><td>7</td><td><span class="badge b-amber">→</span></td></tr>
+                <tr><td>滨江中学</td><td>97.1%</td><td>99.0%</td><td>9</td><td><span class="badge b-green">↑</span></td></tr>
+                <tr><td>育才中学</td><td>82.4%</td><td>93.1%</td><td>4</td><td><span class="badge b-red">↓</span></td></tr>
+              </table>
+            </div>
+            <div class="panel" style="margin-top:0">
+              <div class="ph"><h3>上报与导出</h3><a href="#">记录</a></div>
+              <table>
+                <tr><th>事项</th><th>周期</th><th>状态</th></tr>
+                <tr><td>区级月度心理健康简报</td><td>每月</td><td><span class="badge b-green">已生成</span></td></tr>
+                <tr><td>市教育局年度上报</td><td>年度</td><td><span class="badge b-amber">待审核</span></td></tr>
+                <tr><td>督导室专项材料</td><td>临时</td><td><span class="badge b-blue">生成中</span></td></tr>
+              </table>
+              <div class="note">导出仅含聚合数据；样本小于 10 的单元格自动抑制，避免反推个人。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="font-size:12px;color:#667085;margin:-2px 4px 0;display:flex;justify-content:space-between"><span><b style="color:#111827">S4b-02</b> 督办工作台</span><span>督办 · 对比 · 上报</span></div>
+</div>
+</body>
+</html>

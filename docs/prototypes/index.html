@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAP 心理援助系统 · 终端原型索引</title>
+<style>
+  :root{
+    --ink:#111827;--sub:#667085;--line:#E6EAF2;--bg:#F4F6FB;--card:#fff;
+    --brand:#2F6BFF;--brand-soft:#EAF0FF;--teal:#0FA98F;--amber:#F59E0B;--red:#E5484D;--purple:#7C5CFC;
+    --radius:16px;--shadow:0 8px 28px rgba(16,24,40,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6}
+  .wrap{max-width:1120px;margin:0 auto;padding:40px 24px 64px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:var(--brand);font-weight:700}
+  h1{font-size:30px;margin:8px 0 6px;letter-spacing:-.01em}
+  .lead{color:var(--sub);margin:0 0 28px;max-width:760px}
+  .meta{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-bottom:32px}
+  .meta b{color:var(--ink);font-weight:600}
+  h2{font-size:17px;margin:36px 0 14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;text-decoration:none;color:inherit;box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+  .card:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(16,24,40,.12);border-color:#C9D6FF}
+  .card .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand)}
+  .tag.g{background:#E7F7F2;color:#0B7F6C}
+  .card h3{font-size:16px;margin:12px 0 4px}
+  .card p{font-size:13px;color:var(--sub);margin:0 0 14px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:11px;color:#475467;background:#F2F4F7;border-radius:6px;padding:3px 7px}
+  .icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);font-size:16px}
+  .icon.teal{background:#E7F7F2;color:#0B7F6C}
+  .icon.amber{background:#FFF5E5;color:#B45309}
+  .icon.purple{background:#F1EDFF;color:#5B3FD1}
+  .icon.dark{background:#1F2937;color:#E5E7EB}
+  .tokens{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+  .token{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .swatch{height:34px;border-radius:8px;margin-bottom:8px}
+  .token small{display:block;color:var(--sub);font-size:11px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#F9FAFC;font-size:12px;color:var(--sub);font-weight:600}
+  tr:last-child td{border-bottom:none}
+  .note{border-left:3px solid var(--brand);background:#F7F9FF;padding:12px 14px;border-radius:0 10px 10px 0;font-size:13px;color:#344054}
+  .foot{margin-top:36px;font-size:12px;color:#98A2B3}
+  code{background:#F2F4F7;padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">TAP · V1.0 · 原型 v0.1</div>
+  <h1>心理援助系统终端原型</h1>
+  <p class="lead">覆盖 7 个接入端的高保真静态原型，统一设计语言与信息层级。全部为单文件 HTML，可直接在 Markdown Preview Enhanced 中打开预览，无需构建与外部依赖。</p>
+  <div class="meta">
+    <span>核心用户 <b>12–18 岁中学段</b></span>
+    <span>日期 <b>2026-12-18</b></span>
+    <span>依据 <b>functional-spec.md</b></span>
+  </div>
+
+  <h2>终端清单</h2>
+  <div class="grid">
+    <a class="card" href="./student-app.html">
+      <div class="top"><span class="icon">S1</span><span class="tag">移动端 · APP</span></div>
+      <h3>学生端</h3>
+      <p>首页、AI 对话、测评作答、一键求助、成长记录。</p>
+      <div class="chips"><span class="chip">F1 测评</span><span class="chip">F2 求助</span><span class="chip">F3 AI</span></div>
+    </a>
+    <a class="card" href="./parent-miniapp.html">
+      <div class="top"><span class="icon teal">S2</span><span class="tag g">小程序</span></div>
+      <h3>家长端</h3>
+      <p>状态摘要、报告解读、家长课堂、授权管理、危机配合。</p>
+      <div class="chips"><span class="chip">报告解读</span><span class="chip">授权</span><span class="chip">课堂</span></div>
+    </a>
+    <a class="card" href="./staff-web.html">
+      <div class="top"><span class="icon">S3</span><span class="tag">Web + H5</span></div>
+      <h3>教职工端</h3>
+      <p>心理老师工作台、预警队列、班级看板、个案详情。</p>
+      <div class="chips"><span class="chip">预警工单</span><span class="chip">班级看板</span><span class="chip">会商</span></div>
+    </a>
+    <a class="card" href="./school-admin-web.html">
+      <div class="top"><span class="icon dark">S4a</span><span class="tag">Web</span></div>
+      <h3>校级管理端</h3>
+      <p>校级驾驶舱、组织账号、网关状态、导出审批、迎检报告。</p>
+      <div class="chips"><span class="chip">驾驶舱</span><span class="chip">私域网关</span><span class="chip">导出</span></div>
+    </a>
+    <a class="card" href="./district-console.html">
+      <div class="top"><span class="icon purple">S4b</span><span class="tag">Web + 大屏</span></div>
+      <h3>区级管理端</h3>
+      <p>区域态势大屏、学校对比、督办闭环、事件上报。</p>
+      <div class="chips"><span class="chip">大屏</span><span class="chip">督办</span><span class="chip">上报</span></div>
+    </a>
+    <a class="card" href="./counselor-console.html">
+      <div class="top"><span class="icon teal">S5</span><span class="tag g">APP + Web</span></div>
+      <h3>咨询服务端</h3>
+      <p>咨询师今日日程、个案记录；机构派单、排班、履约质控。</p>
+      <div class="chips"><span class="chip">派单</span><span class="chip">记录</span><span class="chip">履约</span></div>
+    </a>
+    <a class="card" href="./ops-console.html">
+      <div class="top"><span class="icon amber">S6</span><span class="tag">内部 Web</span></div>
+      <h3>运营后台</h3>
+      <p>租户与内容审核、L1 线路健康、危机值守、SLA 监控。</p>
+      <div class="chips"><span class="chip">模型运营</span><span class="chip">内容审核</span><span class="chip">值守</span></div>
+    </a>
+  </div>
+
+  <h2>设计语言</h2>
+  <div class="tokens">
+    <div class="token"><div class="swatch" style="background:#2F6BFF"></div><b>信任蓝</b><small>#2F6BFF · 主操作</small></div>
+    <div class="token"><div class="swatch" style="background:#0FA98F"></div><b>成长绿</b><small>#0FA98F · 正向反馈</small></div>
+    <div class="token"><div class="swatch" style="background:#F59E0B"></div><b>提醒橙</b><small>#F59E0B · 中风险</small></div>
+    <div class="token"><div class="swatch" style="background:#E5484D"></div><b>警戒红</b><small>#E5484D · 高风险</small></div>
+    <div class="token"><div class="swatch" style="background:#111827"></div><b>墨色</b><small>#111827 · 正文</small></div>
+    <div class="token"><div class="swatch" style="background:#F4F6FB;border:1px solid #E6EAF2"></div><b>雾白</b><small>#F4F6FB · 页面底</small></div>
+  </div>
+
+  <div class="note" style="margin-top:18px">
+    设计原则：危机入口在任意页面两次点击内可达；学生端弱化「被评估感」，教师端只给结论与动作；家长端避免指责式表达；管理端默认聚合、不下钻个人。
+  </div>
+
+  <h2>页面清单</h2>
+  <table>
+    <tr><th style="width:70px">终端</th><th>页面</th><th style="width:150px">对应功能</th></tr>
+    <tr><td>S1</td><td>首页 / AI 对话 / 测评作答 / 一键求助 / 我的</td><td>F1、F2、F3、F8</td></tr>
+    <tr><td>S2</td><td>首页 / 报告解读 / 家长课堂 / 授权管理</td><td>F1、F5、F6</td></tr>
+    <tr><td>S3</td><td>心理老师工作台 / 预警队列 / 班级看板 / 个案详情</td><td>F2、F4、F5</td></tr>
+    <tr><td>S4a</td><td>校级驾驶舱 / 组织账号 / 网关与导出</td><td>F1、F7、F8</td></tr>
+    <tr><td>S4b</td><td>区域大屏 / 督办与学校对比</td><td>F7</td></tr>
+    <tr><td>S5</td><td>咨询师 APP / 机构工作台</td><td>F4、F5</td></tr>
+    <tr><td>S6</td><td>运营总览 / L1 线路 / 内容审核 / 危机值守</td><td>F2、F6、F7</td></tr>
+  </table>
+
+  <p class="foot">原型为需求沟通用高保真静态页面，数据均为虚构示例。交互状态与后端契约以 functional-spec.md 与 architecture.md 为准。</p>
+</div>
+</body>
+</html>
