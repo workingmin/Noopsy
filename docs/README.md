@@ -4,6 +4,7 @@
 |---|---|---|---|
 | 01 | [01-competitive-landscape.md](./01-competitive-landscape.md) | 心理健康 AI 赛道竞品分析（全龄段，含中老年补充） | v1.0 |
 | 02 | [02-user-segmentation.md](./02-user-segmentation.md) | TAP 用户分类与需求分析（v1 以青少年为核心） | v0.4 |
+| 03 | [03-user-onboarding.md](./03-user-onboarding.md) | 用户接入方式分析（开通、认证、终端、生命周期） | v0.1 |
 
 ## 项目范围
 
