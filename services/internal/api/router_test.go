@@ -1,0 +1,183 @@
+package api_test
+
+import (
+	"bytes"
+	"encoding/json"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/workingmin/noopsy/services/internal/api"
+	"github.com/workingmin/noopsy/services/internal/platform/authn"
+	"github.com/workingmin/noopsy/services/internal/platform/config"
+)
+
+const testSecret = "0123456789abcdef0123456789abcdef"
+
+type testApp struct {
+	handler http.Handler
+	cfg     config.API
+}
+
+func newApp(t *testing.T, devSessions bool) *testApp {
+	t.Helper()
+	cfg := config.API{
+		Env:           "dev",
+		SessionSecret: testSecret,
+		SessionTTL:    time.Hour,
+		DevSessions:   devSessions,
+		MaxBodyBytes:  1 << 20,
+	}
+	signer, err := authn.NewSigner(cfg.SessionSecret, cfg.SessionTTL)
+	if err != nil {
+		t.Fatalf("NewSigner: %v", err)
+	}
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	handler := api.New(api.Deps{
+		Config:  cfg,
+		Log:     log,
+		Signer:  signer,
+		Auth:    authn.NewMiddleware(signer, false, ""),
+		Started: time.Now(),
+	})
+	return &testApp{handler: handler, cfg: cfg}
+}
+
+func (a *testApp) do(t *testing.T, method, path, body string, cookies ...*http.Cookie) *httptest.ResponseRecorder {
+	t.Helper()
+	var reader io.Reader
+	if body != "" {
+		reader = strings.NewReader(body)
+	}
+	req := httptest.NewRequest(method, path, reader)
+	if body != "" {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	for _, c := range cookies {
+		req.AddCookie(c)
+	}
+	rec := httptest.NewRecorder()
+	a.handler.ServeHTTP(rec, req)
+	return rec
+}
+
+func (a *testApp) devSession(t *testing.T, terminal, role, name string) *http.Cookie {
+	t.Helper()
+	payload, _ := json.Marshal(map[string]any{"terminal": terminal, "role": role, "name": name})
+	rec := a.do(t, http.MethodPost, "/api/v1/auth/dev-sessions", string(payload))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("dev session status %d: %s", rec.Code, rec.Body.String())
+	}
+	for _, cookie := range rec.Result().Cookies() {
+		if cookie.Name == authn.CookieName(terminal) {
+			return cookie
+		}
+	}
+	t.Fatalf("cookie %s not set", authn.CookieName(terminal))
+	return nil
+}
+
+func TestHealthAndReadiness(t *testing.T) {
+	app := newApp(t, false)
+
+	rec := app.do(t, http.MethodGet, "/healthz", "")
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"status":"ok"`) {
+		t.Fatalf("healthz %d: %s", rec.Code, rec.Body.String())
+	}
+
+	rec = app.do(t, http.MethodGet, "/readyz", "")
+	if rec.Code != http.StatusServiceUnavailable {
+		t.Fatalf("readyz want 503 without database, got %d", rec.Code)
+	}
+	if !strings.Contains(rec.Body.String(), "unconfigured") {
+		t.Fatalf("readyz body: %s", rec.Body.String())
+	}
+
+	rec = app.do(t, http.MethodGet, "/api/v1/meta/version", "")
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"api_version":"v1"`) {
+		t.Fatalf("meta/version %d: %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestProtectedRouteRequiresSession(t *testing.T) {
+	app := newApp(t, false)
+	rec := app.do(t, http.MethodGet, "/api/v1/student/me", "")
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("want 401, got %d", rec.Code)
+	}
+}
+
+func TestDevSessionLoginFlow(t *testing.T) {
+	app := newApp(t, true)
+	cookie := app.devSession(t, "s1", "student", "林小满")
+
+	rec := app.do(t, http.MethodGet, "/api/v1/student/me", "", cookie)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("student/me %d: %s", rec.Code, rec.Body.String())
+	}
+	if !strings.Contains(rec.Body.String(), "林小满") {
+		t.Fatalf("display name missing: %s", rec.Body.String())
+	}
+
+	rec = app.do(t, http.MethodGet, "/api/v1/auth/session", "", cookie)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"terminal":"s1"`) {
+		t.Fatalf("auth/session %d: %s", rec.Code, rec.Body.String())
+	}
+	if !strings.Contains(rec.Body.String(), "assessment.take") {
+		t.Fatalf("permissions missing: %s", rec.Body.String())
+	}
+}
+
+func TestStaffAlertsEnforcesPermission(t *testing.T) {
+	app := newApp(t, true)
+
+	psyTeacher := app.devSession(t, "s3", "psy_teacher", "王老师")
+	rec := app.do(t, http.MethodGet, "/api/v1/staff/alerts", "", psyTeacher)
+	if rec.Code != http.StatusServiceUnavailable || !strings.Contains(rec.Body.String(), "SERVICE_UNAVAILABLE") {
+		t.Fatalf("psy_teacher alerts %d: %s", rec.Code, rec.Body.String())
+	}
+
+	studentOnStaff := app.devSession(t, "s3", "student", "误入学生")
+	rec = app.do(t, http.MethodGet, "/api/v1/staff/alerts", "", studentOnStaff)
+	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "FORBIDDEN") {
+		t.Fatalf("student alert access %d: %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestDevSessionDisabled(t *testing.T) {
+	app := newApp(t, false)
+	payload := bytes.NewBufferString(`{"terminal":"s1","role":"student"}`)
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/dev-sessions", payload)
+	req.Header.Set("Content-Type", "application/json")
+	rec := httptest.NewRecorder()
+	app.handler.ServeHTTP(rec, req)
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("want 404, got %d", rec.Code)
+	}
+}
+
+func TestDevSessionRejectsUnknownRole(t *testing.T) {
+	app := newApp(t, true)
+	rec := app.do(t, http.MethodPost, "/api/v1/auth/dev-sessions", `{"terminal":"s1","role":"nobody"}`)
+	if rec.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("want 422, got %d: %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestEnvelopeHasTraceID(t *testing.T) {
+	app := newApp(t, false)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/meta/version", nil)
+	req.Header.Set("X-Request-Id", "trace-12345678")
+	rec := httptest.NewRecorder()
+	app.handler.ServeHTTP(rec, req)
+	if rec.Header().Get("X-Request-Id") != "trace-12345678" {
+		t.Fatalf("X-Request-Id = %q", rec.Header().Get("X-Request-Id"))
+	}
+	if !strings.Contains(rec.Body.String(), `"trace_id":"trace-12345678"`) {
+		t.Fatalf("body: %s", rec.Body.String())
+	}
+}

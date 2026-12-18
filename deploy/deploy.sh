@@ -43,7 +43,7 @@ usage() {
 覆盖变量:
   REMOTE_HOST REMOTE_PORT REMOTE_USER SERVICE_DIR FRONTEND_ROOT
   BUILD_ROOT API_PORT API_HEALTH_PATH RUN_API_SCRIPT KEEP_RELEASES BASE_HOST
-  API_BIN            直接指定后端二进制（默认尝试构建 ./cmd/api）
+  API_BIN            直接指定后端二进制（默认构建 ./services/cmd/api）
   CURL_AUTH          形如 "user:pass"，用于测试环境 Basic Auth
   GOPROXY GO_BIN
 USAGE
@@ -218,12 +218,16 @@ deploy_api() {
     mkdir -p "${build_dir}"
     cp -f "${API_BIN}" "${bin}"
     chmod +x "${bin}"
+  elif [[ -d "${PROJECT_DIR}/services/cmd/api" ]]; then
+    command -v go >/dev/null 2>&1 || die "未找到 go，无法构建 API"
+    mkdir -p "${build_dir}"
+    (cd "${PROJECT_DIR}/services" && GOPROXY="${GOPROXY:-off}" go build -ldflags "-X main.buildCommit=${LOCAL_COMMIT}" -o "${bin}" ./cmd/api)
   elif [[ -d "${PROJECT_DIR}/cmd/api" ]]; then
     command -v go >/dev/null 2>&1 || die "未找到 go，无法构建 API"
     mkdir -p "${build_dir}"
     (cd "${PROJECT_DIR}" && GOPROXY="${GOPROXY:-off}" go build -ldflags "-X main.buildCommit=${LOCAL_COMMIT}" -o "${bin}" ./cmd/api)
   else
-    echo "==> 跳过 API：尚未实现 cmd/api，且未提供 API_BIN"
+    echo "==> 跳过 API：未找到 services/cmd/api，且未提供 API_BIN"
     return 0
   fi
 

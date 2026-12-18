@@ -5,17 +5,29 @@
 ```text
 contracts/
   openapi/
-    tap.v1.yaml
+    tap.v1.yaml                   # 210 条路径、238 个操作（生成物，禁止手改）
   events/
-    alert.created.schema.json
-    case.transitioned.schema.json
+    alert.created.schema.json     # 预警创建事件
+    case.transitioned.schema.json # 个案创建与状态流转事件
+```
+
+**当前状态**
+
+- `tap.v1.yaml` 由 `../scripts/gen-openapi.py` 从 `../docs/engineering/api-spec.md` 生成。
+- `x-tap-status: implemented` 标记 P2 已实现路由（24 个），其余按终端切片补齐。
+- 每个操作带 `x-tap-function`、`x-tap-data-scope`、`x-tap-aud`；AI 对话标记 `x-tap-sse`。
+
+```bash
+python3 scripts/gen-openapi.py          # 生成
+python3 scripts/gen-openapi.py --check  # CI 漂移检测
+npx @redocly/cli@2 lint contracts/openapi/tap.v1.yaml
 ```
 
 **流程**
 
 1. 修改 `../docs/engineering/api-spec.md`。
-2. 同步 OpenAPI 与事件 Schema。
-3. CI 执行 lint 与兼容性检查，阻断破坏性变更。
+2. 运行生成器，补齐新增核心请求/响应模型。
+3. CI 执行 lint 与漂移检查，阻断破坏性变更。
 4. 生成 `packages/api-client`，前端升级依赖。
 
 **版本**

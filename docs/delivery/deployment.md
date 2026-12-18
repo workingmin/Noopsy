@@ -46,10 +46,16 @@
 | 组件 | 监听 | 说明 |
 |---|---|---|
 | Caddy | 80 / 443 | TLS、静态站点、`/api` 反代 |
-| API | 127.0.0.1:9200 | 业务后端，仅本机监听 |
+| API | 127.0.0.1:9200 | 业务后端，仅本机监听；P1 起配置来自环境变量 |
 | L1 模型网关 | 127.0.0.1:9201 | 模型协议聚合，仅本机监听 |
 | Caddy admin | 127.0.0.1:2019 | reload 用 |
 | SSH | 36000 | 发布与运维通道 |
+
+API 的 P1 运行约定：
+
+- 配置来自 `conf/env`（模板见 `deploy/conf/env.example`）；`run-api.sh` 传入的 `-c config.yaml` 被接受但不读取，后续接入 YAML 配置时再启用。
+- 仓库 `migrations/` 需同步到 `/usr/local/services/noopsy/migrations`，并在重启前执行 `noopsy-api -migrate`；该步骤随 P2 发布联调并入 `deploy.sh`。
+- `/healthz` 仅表示进程存活；发布后的就绪判定应轮询 `/readyz`，数据库或迁移未就绪时返回 503。
 
 发布目录按端独立，Caddy 按路径映射：
 
@@ -100,7 +106,7 @@ bash deploy/build-static.sh --app all
 # 只发布一个端
 bash deploy/deploy.sh -i test --app s1 --frontend-only
 
-# 发布全部终端 + API（API 未实现时自动跳过）
+# 发布全部终端 + API（API 从 services/cmd/api 构建）
 bash deploy/deploy.sh -i test --app all --all
 
 # 只看计划，不连远端

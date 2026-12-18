@@ -315,8 +315,8 @@
 | PATCH | `/school/org/nodes/{id}` | 调整名称、排序与负责人 | F7-04 | `school` |
 | DELETE | `/school/org/nodes/{id}` | 停用节点（有在册学生时拒绝） | F7-04 | `school` |
 | GET | `/school/users` | 账号列表与状态 | F7-04 | `school` |
-| POST | `/school/users/imports` | 批量导入教师与学生 | F7-04 | `school` |
-| GET | `/school/users/imports/{id}` | 导入结果与错误行 | F7-04 | `school` |
+| POST | `/school/user-imports` | 批量导入教师与学生 | F7-04 | `school` |
+| GET | `/school/user-imports/{id}` | 导入结果与错误行 | F7-04 | `school` |
 | POST | `/school/users/{id}/invitations` | 重新发送激活邀请 | F7-04 | `school` |
 | PATCH | `/school/users/{id}/roles` | 调整角色与数据范围 | F8-02 | `school` |
 | POST | `/school/users/{id}/disables` | 停用账号并转交个案 | F8-02 | `school` |
@@ -527,9 +527,14 @@
   "message": "accepted",
   "data": {
     "session_id": "0193f4...",
-    "status": "scoring",
+    "status": "scored",
+    "result_id": "0193f5...",
     "result_url": "/api/v1/student/assessment-sessions/0193f4.../result",
-    "estimated_ready_at": "2026-12-18T10:21:35+08:00"
+    "estimated_ready_at": "2026-12-18T10:21:33+08:00",
+    "total_score": 24,
+    "risk_level": "red",
+    "alert_id": "0193f6...",
+    "alert_level": "red"
   }
 }
 ```
@@ -538,7 +543,8 @@
 
 - 作答保存为幂等覆盖，按 `item_id` 更新，不依赖提交顺序。
 - 提交后会话锁定，重复提交返回首次结果；答案变更只能通过补测任务完成。
-- 计分异步执行，通常 ≤2 秒；结果写入 `assessment_result` 后不可修改。
+- 计分在同一次租户事务内同步执行，提交响应即返回 `scored`；结果写入 `assessment_result` 后不可修改。
+- 提交事务同时更新 `student_profile`、生成橙色/红色预警并写入 outbox，保证结果与预警一致。
 - 效度标记（乱答、极速、规律作答）随结果返回，仅教师端可见原始标记。
 - 结果接口返回分角色文案，不含诊断结论。
 
@@ -622,7 +628,7 @@ data: {"message_id":"0193f6...","finish_reason":"stop","usage":{"tokens_in":412,
 
 **复核**
 
-`POST /api/v1/staff/alerts/{alertId}/reviews`
+`POST /api/v1/staff/alerts/{id}/reviews`
 
 请求头：`If-Match: "3"`、`Idempotency-Key: <uuid>`
 
@@ -638,7 +644,7 @@ data: {"message_id":"0193f6...","finish_reason":"stop","usage":{"tokens_in":412,
 
 **流转**
 
-`POST /api/v1/staff/cases/{caseId}/transitions`
+`POST /api/v1/staff/cases/{id}/transitions`
 
 ```json
 {
