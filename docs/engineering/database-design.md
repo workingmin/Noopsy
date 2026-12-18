@@ -321,7 +321,7 @@ erDiagram
 | `user_id` | `uuid` | FK → `user_account.id` | 可空；零注册学生无账号 |
 | `student_no_hash` | `bytea` |  | 学籍号 HMAC |
 | `student_no_enc` | `bytea` |  | 学籍号密文 |
-| `name_hash` | `bytea` |  | 姓名 HMAC，用于精确匹配 |
+| `name_hash` | `bytea` |  | 姓名 SHA-256，用于班级码登录精确匹配；生产可升级为带租户密钥的 HMAC |
 | `name_enc` | `bytea` |  | 姓名密文 |
 | `name_masked` | `text` |  | 脱敏显示名，如「林*满」 |
 | `gender` | `gender_type` |  | `male`、`female`、`unknown` |
@@ -330,6 +330,10 @@ erDiagram
 | `status` | `student_status` | NOT NULL | `active`、`transferred`、`graduated` |
 | `created_at` / `updated_at` | `timestamptz` | NOT NULL | 审计时间 |
 | `deleted_at` | `timestamptz` |  | 软删除 |
+
+班级码零注册登录在 `student` 与 `tenant` 启用 RLS 的前提下，通过 `0002_class_code_lookup.sql` 中的
+`app.resolve_class_code(school_code, class_code, name_hash)` 受控查询完成。该函数以 `SECURITY DEFINER`
+仅返回登录与任务所需字段，调用方仍需校验任务时间窗、同名冲突与设备风险。
 
 ### 4.5 `student_consent`
 

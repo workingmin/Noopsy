@@ -5,6 +5,8 @@ coverage/
 *.tsbuildinfo
 services/bin/
 *.test
+__pycache__/
+*.pyc
 coverage.out
 .env
 .env.*

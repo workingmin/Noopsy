@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://noopsy.local/schemas/alert.created.schema.json",
+  "title": "alert.created",
+  "type": "object",
+  "required": ["alert_id", "student_id", "level", "source"],
+  "properties": {
+    "alert_id": {"type": "string", "format": "uuid"},
+    "student_id": {"type": "string", "format": "uuid"},
+    "level": {"type": "string", "enum": ["yellow", "orange", "red"]},
+    "source": {
+      "type": "string",
+      "enum": ["assessment", "dialog", "teacher_report", "help_request", "absence", "letter"]
+    }
+  },
+  "additionalProperties": false
+}

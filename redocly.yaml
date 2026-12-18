@@ -1,0 +1,6 @@
+extends:
+  - recommended
+
+rules:
+  # 健康检查只返回 200/503，不适用 4xx 要求
+  operation-4xx-response: off

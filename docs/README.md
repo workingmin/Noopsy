@@ -10,9 +10,10 @@
 | 06 | [engineering/architecture.md](./engineering/architecture.md) | 系统架构（部署、数据、L1/L2/L3 模型接入） | v1.0 |
 | 07 | [prototypes/index.html](./prototypes/index.html) | 7 个终端高保真原型（HTML，MPE 可直接预览） | v0.1 |
 | 08 | [delivery/deployment.md](./delivery/deployment.md) | 测试环境域名与发布方案（单域名路径路由、Caddy、回滚） | v1.1 |
-| 09 | [engineering/api-spec.md](./engineering/api-spec.md) | 后端接口设计（统一协议、7 端端点、状态机、错误码） | v1.0 |
-| 10 | [engineering/database-design.md](./engineering/database-design.md) | 数据库设计（分域模型、表字典、RLS、分区、留存） | v1.0 |
+| 09 | [engineering/api-spec.md](./engineering/api-spec.md) | 后端接口设计（统一协议、7 端端点、状态机、错误码） | v1.1 |
+| 10 | [engineering/database-design.md](./engineering/database-design.md) | 数据库设计（分域模型、表字典、RLS、分区、留存） | v1.1 |
 | 11 | [engineering/project-structure.md](./engineering/project-structure.md) | 项目目录架构（终端、服务、共享包、测试与落地顺序） | v0.1 |
+| 12 | [engineering/backend-bootstrap.md](./engineering/backend-bootstrap.md) | 后端骨架与本地运行（P2：三进程、迁移、鉴权、L1 网关、测评-预警-个案切片） | v0.2 |
 
 ## 目录结构
 

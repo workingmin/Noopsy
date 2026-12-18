@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://noopsy.local/schemas/case.transitioned.schema.json",
+  "title": "case.transitioned",
+  "type": "object",
+  "required": ["case_id", "alert_id", "action", "to"],
+  "properties": {
+    "case_id": {"type": "string", "format": "uuid"},
+    "alert_id": {"type": "string", "format": "uuid"},
+    "action": {"type": "string", "minLength": 1, "maxLength": 64},
+    "from": {
+      "type": ["string", "null"],
+      "enum": ["self_help", "retest", "referred_org", "referred_medical", "serving", "follow_up", "closed", null]
+    },
+    "to": {
+      "type": "string",
+      "enum": ["self_help", "retest", "referred_org", "referred_medical", "serving", "follow_up", "closed"]
+    }
+  },
+  "additionalProperties": false
+}

@@ -5,7 +5,9 @@
 ## 当前状态
 
 - 需求、架构、接口、数据库与 7 个终端高保真原型已完成。
-- 后端与各终端代码尚未落地，目录规划见 `docs/engineering/project-structure.md`。
+- 后端 P2 纵向切片已落地：班级码登录 → 测评作答 → 同步计分 → 预警 → 复核 → 个案 → 校级看板，见 `docs/engineering/backend-bootstrap.md`。
+- OpenAPI 契约已生成：`contracts/openapi/tap.v1.yaml`，210 条路径、238 个操作，其中 24 个已实现。
+- 各终端代码尚未落地，目录规划见 `docs/engineering/project-structure.md`。
 - 测试环境规划：`https://noopsy-dev.fornai.im`，按路径区分终端。
 
 ## 目录导航
@@ -16,16 +18,34 @@
 | `migrations/` | PostgreSQL 迁移脚本 | 可用 |
 | `deploy/` | 测试环境发布脚本与 Caddy 配置 | 可用 |
 | `apps/` | 7 个终端与入口页 | 规划 |
-| `services/` | 业务 API、L1 模型网关、Worker | 规划 |
+| `services/` | 业务 API、L1 模型网关、Worker | P2 纵向切片 |
 | `packages/` | 前端共享组件、API 客户端与配置 | 规划 |
-| `contracts/` | OpenAPI 与领域事件 Schema | 规划 |
+| `contracts/` | OpenAPI 与领域事件 Schema | OpenAPI 可用 |
 | `tests/` | 集成、端到端、压测与夹具 | 规划 |
-| `scripts/` | 开发、生成与运维辅助脚本 | 规划 |
+| `scripts/` | 开发、生成与运维辅助脚本 | 部分可用 |
+
+## 快速开始
+
+```bash
+cd services
+go build ./...
+NOOPSY_ENV=dev AUTH_DEV_SESSIONS=true SESSION_COOKIE_SECURE=false go run ./cmd/api
+
+# 另开终端：签发学生端联调会话
+./scripts/dev-login.sh s1 student 林小满
+curl -b /tmp/tap-s1.cookies http://127.0.0.1:9200/api/v1/student/me
+
+# P2 真实库冒烟（需先执行迁移与 seed-dev.sh）
+python3 scripts/smoke-p2.py --base http://127.0.0.1:9200 --student-name 林小满
+```
+
+完整步骤、环境变量与迁移说明见 [docs/engineering/backend-bootstrap.md](docs/engineering/backend-bootstrap.md)。
 
 ## 文档入口
 
 - 文档索引：[docs/README.md](docs/README.md)
 - 目录架构：[docs/engineering/project-structure.md](docs/engineering/project-structure.md)
+- 后端骨架：[docs/engineering/backend-bootstrap.md](docs/engineering/backend-bootstrap.md)
 - 功能需求：[docs/product/functional-spec.md](docs/product/functional-spec.md)
 - 接口设计：[docs/engineering/api-spec.md](docs/engineering/api-spec.md)
 - 数据库设计：[docs/engineering/database-design.md](docs/engineering/database-design.md)
