@@ -2,7 +2,7 @@
 
 > 版本：v1.0　|　日期：2026-12-18
 > 范围：12–18 岁中学段；7 个接入端；SaaS 默认、私域可选
-> 配套：`functional-spec.md`（功能需求）、`access-systems.md`（端划分）、`user-onboarding.md`（接入与加密）
+> 配套：`functional-spec.md`（功能需求）、`access-systems.md`（端划分）、`user-onboarding.md`（接入与加密）、`api-spec.md`（接口）、`database-design.md`（库表）
 
 ---
 
