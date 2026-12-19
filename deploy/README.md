@@ -14,7 +14,7 @@
 | s3 | `/staff/` | 教职工端 |
 | s4a | `/school/` | 校级管理端 |
 | s4b | `/district/` | 区级管理端 |
-| s5 | `/counselor/` | 咨询服务端 |
+| s5 | `/counselor/` | 咨询服务端（`/counselor/app` 咨询师端，`/counselor/web` 机构端） |
 | s6 | `/ops/` | 运营后台 |
 | api | `/api/` | 业务 API |
 

@@ -7,7 +7,7 @@
 - 需求、架构、接口、数据库与 7 个终端高保真原型已完成。
 - 虚拟人视频咨询与端侧视频特征分析（F3-10/F3-11）已提升为 P0，真实学生灰度前须通过机型兼容与未成年人生物特征合规双闸门，见 `docs/delivery/video-readiness.md`。
 - 后端 P2 纵向切片已落地：班级码登录 → 测评作答 → 同步计分 → 预警 → 复核 → 个案 → 校级看板，见 `docs/engineering/backend-bootstrap.md`。
-- 演示版 W1 已完成，W2 进行中：Portal、S1、S3、S4a 已落地；S3 预警复核/个案流转与 S4a 校级驾驶舱接真实 API，见 `docs/delivery/v1-development-plan.md`。
+- 演示版 W1/W2 已完成，W3 四端已实现待发布：Portal、S1、S3、S4a 已上线；S2 家长端、S5 咨询 App/机构 Web、S6 运营后台、S4b 区级端均已落地，见 `docs/delivery/v1-development-plan.md`。
 - 新增演示 persona 会话 `POST /api/v1/auth/demo-sessions`，仅测试环境 `DEMO_MODE=true` + `X-Demo-Key` 可用，固定身份、2 小时有效并写审计。
 - OpenAPI 契约已生成：`contracts/openapi/tap.v1.yaml`，242 条路径、273 个操作，其中 42 个已实现。
 - 测试环境规划：`https://noopsy-dev.fornai.im`，按路径区分终端。
@@ -19,7 +19,7 @@
 | `docs/` | 产品、工程、交付文档与原型 | 可用 |
 | `migrations/` | PostgreSQL 迁移脚本 | 可用 |
 | `deploy/` | 测试环境发布脚本与 Caddy 配置 | 可用 |
-| `apps/` | 7 个终端与入口页 | Portal/S1/S3/S4a 可演示 |
+| `apps/` | 7 个终端与入口页 | 7 端均可演示 |
 | `services/` | 业务 API、L1 模型网关、Worker | P2 纵向切片 |
 | `packages/` | 前端共享组件、API 客户端与配置 | S1/S3/S4a 共用 |
 | `contracts/` | OpenAPI 与领域事件 Schema | OpenAPI 可用 |

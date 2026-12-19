@@ -1,6 +1,6 @@
 # Noopsy 可演示测试版开发计划
 
-> 版本：v0.7（W2 四端已发布）　|　日期：2026-12-19　|　状态：W1 完成 / W2 四端已发布测试环境（真机摄像头待补测）
+> 版本：v0.8（W3 四端已实现）　|　日期：2026-12-19　|　状态：W1 完成 / W2 四端已发布 / W3 四端已实现待发布
 > 目标：把 `https://noopsy-dev.fornai.im/student/` 等 7 个静态原型路径，切换为可点击、可讲通、可重置的测试版本
 > 关联：`deployment.md`（发布）、`../engineering/project-structure.md`（目录与阶段）、`../engineering/backend-bootstrap.md`（已实现 API）、`../product/functional-spec.md`（功能边界）、`video-readiness.md`（视频闸门）
 
@@ -17,7 +17,7 @@
 
 ## 0. 当前状态与交接
 
-- **W1 已完成，W2 四端已发布**（2026-12-19）：工程底座、Portal、S1 主链路、摄像头授权链路、`GET /api/v1/student/consents`、Caddy 与 `deploy.sh` 调整已完成；W2 已落演示 persona 会话、S3 教职工端与 S4a 校级端，并发布到测试环境。
+- **W1 已完成，W2 四端已发布，W3 四端已实现**（2026-12-19）：工程底座、Portal、S1 主链路、摄像头授权链路、`GET /api/v1/student/consents`、Caddy 与 `deploy.sh` 调整已完成；W2 已落演示 persona 会话、S3 教职工端与 S4a 校级端并发布；W3 已落 S2 家长端、S5 咨询 App/机构 Web、S6 运营后台与 S4b 区级端，待逐端发布。
 - 执行状态、剩余任务、测试账号、运行命令、已知阻塞与 W2 接手顺序，统一维护在 `v1-development-plan.md`；本文件只保留范围、故事线、周计划与验收口径，避免两份文档口径漂移。
 - 发布状态：W2 已合并 `main` 并按 7.2 发布 API/Portal/S1/S3/S4a；Caddy 已应用 `/student/*` 摄像头策略。
 - 已知环境问题：测试环境后端仍是旧版本，`GET /student/assessment-sessions/{id}` 返回 500；S1 前端当前自动降级为兼容作答模式。
@@ -308,9 +308,9 @@ DATABASE_URL=postgresql://... scripts/demo-reset.sh --clear-audit
 | S4a | `/exports`、`/grades` | fixture | 导出审批、年级对比 |
 | S4a | `/settings` | 本地配置 | 演示设置：区县名、学校全称/简称、班级名；仅 `DEMO_MODE` |
 | S2 | `/`、`/report`、`/courses`、`/consent` | fixture | 与 S1 结果同源 |
-| S5 | `/`、`/cases/:id`、`/org` | fixture | 今日、记录、机构工作台 |
-| S6 | `/`、`/content`、`/duty` | fixture | 总览、审核、值守 |
-| S4b | `/`、`/supervision` | fixture | 大屏、督办 |
+| S5 | `/counselor/`、`/app`、`/app/cases`、`/app/record`、`/app/profile`、`/web`、`/web/dispatch`、`/web/counselors`、`/web/quality` | fixture | 入口分流；咨询师今日/个案/记录/我的；机构工作台/派单排班/咨询师/质控 |
+| S6 | `/`、`/tenants`、`/review`、`/models`、`/duty`、`/sla` | fixture | 总览、租户、审核、模型能力、值守、SLA |
+| S4b | `/`、`/events`、`/supervisions`、`/schools`、`/reports` | fixture | 大屏、事件、督办、学校对比、上报导出 |
 
 统一交互要求：每个页面都有加载态、空态、错误态；所有按钮要么可达，要么明确提示“演示版暂未开放”，不能出现死链接。
 
@@ -403,7 +403,15 @@ bash deploy/deploy.sh -i test --app all --all --dry-run
 bash deploy/deploy.sh -i test --app all --all
 ```
 
-首发四端建议逐端发布 `--app portal|s1|s3|s4a --frontend-only`；S2/S5/S6/S4b 继续保留上一版原型 release，不参与 W2 切换，避免未完成的页面被 `--app all` 一起覆盖。
+首发四端在 W2 逐端发布 `--app portal|s1|s3|s4a --frontend-only`。W3 起 S2/S5/S6/S4b 已具备可演示产物，同样逐端发布，避免 `--app all` 覆盖尚未走查的页面：
+
+```bash
+FRONTEND_SRC_S2=apps/s2-parent/dist bash deploy/deploy.sh -i test --app s2 --frontend-only
+FRONTEND_SRC_S5=apps/s5-counselor/dist bash deploy/deploy.sh -i test --app s5 --frontend-only
+FRONTEND_SRC_S6=apps/s6-ops/dist bash deploy/deploy.sh -i test --app s6 --frontend-only
+FRONTEND_SRC_S4B=apps/s4b-district/dist bash deploy/deploy.sh -i test --app s4b --frontend-only
+FRONTEND_SRC_PORTAL=apps/portal/dist bash deploy/deploy.sh -i test --app portal --frontend-only
+```
 
 发布脚本需要同步改三处：
 

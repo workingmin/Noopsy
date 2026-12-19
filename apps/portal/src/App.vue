@@ -5,7 +5,17 @@ import { DemoBadge } from "@noopsy/ui";
 
 const { branding, presets, presetId, setPreset } = useBranding();
 
-const terminals = [
+type Terminal = {
+  app: string;
+  title: string;
+  path: string;
+  desc: string;
+  status: string;
+  tone: string;
+  links?: { label: string; path: string }[];
+};
+
+const terminals: Terminal[] = [
   {
     app: "S1",
     title: "学生端",
@@ -35,34 +45,38 @@ const terminals = [
     title: "家长端",
     path: "/parent/",
     desc: "状态摘要、报告解读、家长课堂与授权管理。",
-    status: "W3",
+    status: "首发",
     tone: "teal",
   },
   {
     app: "S5",
     title: "咨询服务端",
     path: "/counselor/",
-    desc: "今日个案、咨询记录与机构工作台。",
-    status: "W3",
+    desc: "咨询师 App 与机构 Web 工作台，分别位于 /counselor/app 与 /counselor/web。",
+    status: "首发",
     tone: "purple",
+    links: [
+      { label: "咨询师 App", path: "/counselor/app" },
+      { label: "机构 Web", path: "/counselor/web" },
+    ],
   },
   {
     app: "S6",
     title: "运营后台",
     path: "/ops/",
-    desc: "运营总览、内容审核与值守队列。",
-    status: "W3",
+    desc: "运营总览、租户管理、内容审核、模型能力与危机值守。",
+    status: "首发",
     tone: "dark",
   },
   {
     app: "S4b",
     title: "区级管理端",
     path: "/district/",
-    desc: "区级大屏、跨校对比与督办工作台。",
-    status: "W3",
+    desc: "区级态势大屏、事件流、跨校对比与督办工作台。",
+    status: "首发",
     tone: "amber",
   },
-] as const;
+];
 
 const presetOptions = computed(() =>
   Object.entries(presets.value).map(([id, preset]) => ({
@@ -110,23 +124,29 @@ function onPresetChange(event: Event) {
     </section>
 
     <section class="grid">
-      <a
+      <article
         v-for="terminal in terminals"
         :key="terminal.app"
         class="card"
         :class="terminal.tone"
-        :href="terminal.path"
       >
-        <div class="card-top">
-          <span class="app">{{ terminal.app }}</span>
-          <span class="status" :class="{ ready: terminal.status === '首发' }">
-            {{ terminal.status }}
-          </span>
+        <a class="card-link" :href="terminal.path">
+          <div class="card-top">
+            <span class="app">{{ terminal.app }}</span>
+            <span class="status" :class="{ ready: terminal.status === '首发' }">
+              {{ terminal.status }}
+            </span>
+          </div>
+          <h2>{{ terminal.title }}</h2>
+          <p>{{ terminal.desc }}</p>
+          <span class="enter">进入 {{ terminal.path }} →</span>
+        </a>
+        <div v-if="terminal.links?.length" class="sublinks">
+          <a v-for="link in terminal.links ?? []" :key="link.path" :href="link.path">
+            {{ link.label }} <code>{{ link.path }}</code> →
+          </a>
         </div>
-        <h2>{{ terminal.title }}</h2>
-        <p>{{ terminal.desc }}</p>
-        <span class="enter">进入 {{ terminal.path }} →</span>
-      </a>
+      </article>
     </section>
 
     <footer class="foot">

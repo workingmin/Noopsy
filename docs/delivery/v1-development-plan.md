@@ -1,6 +1,6 @@
 # Noopsy v1 演示版开发计划（交接版）
 
-> 版本：v0.4　|　日期：2026-12-19　|　分支：`main`　|　状态：W1 完成 / W2 四端已发布测试环境（真机摄像头待补测）
+> 版本：v0.5　|　日期：2026-12-19　|　分支：`main`　|　状态：W1 完成 / W2 四端已发布 / W3 四端已实现待发布
 > 目标：4 周内交付可演示测试版（Portal + S1 + S3 + S4a 首发），W4 末完成预验收演示
 > 关联：`demo-plan.md`（范围、故事线与验收）、`video-readiness.md`（Gate A/B）、`../product/functional-spec.md`（F3-10/F3-11 为 P0）、`../engineering/api-spec.md`（契约口径）
 
@@ -85,9 +85,9 @@
 - 交接时先执行 `git status`；如有未提交文件，评审后提交并推送，不要丢弃。
 - `deploy.sh` 仍只允许从 `main` 发布；发布前需要完成评审与合并。
 - 服务端目录：`services/`（Go）；前端目录：`apps/`、`packages/`（pnpm + Vite + Vue 3）。
-- 本地开发地址：Portal `http://localhost:5173/`，S1 `http://localhost:5174/student/`，S3 `http://localhost:5175/staff/`，S4a `http://localhost:5176/school/`。
+- 本地开发地址：Portal `http://localhost:5173/`，S1 `http://localhost:5174/student/`，S3 `http://localhost:5175/staff/`，S4a `http://localhost:5176/school/`，S2 `http://localhost:5177/parent/`，S5 `http://localhost:5178/counselor/`，S6 `http://localhost:5179/ops/`，S4b `http://localhost:5180/district/`。
 - S1 开发代理：`VITE_API_PROXY=https://noopsy-dev.fornai.im`；生产环境由 Caddy 将 `/api/*` 反代到 `127.0.0.1:9200`。
-- S3、S4a 已创建；S2、S5、S6、S4b 尚未创建。
+- 7 端应用均已创建；S5 在单一构建内提供 `/counselor/app`（咨询师移动端）与 `/counselor/web`（机构工作台）两个入口。
 
 ### 2.6 W2 首批实施记录（2026-12-19）
 
@@ -103,6 +103,21 @@
 | 演示重置 | `demo-reset.sh` 清理运行时数据并重跑种子；临时 PG16 集群实测 1 秒内恢复，append-only 触发器在事务内临时关闭后恢复 | `scripts/demo-reset.sh`、`scripts/demo-reset.sql` |
 
 **W2 剩余**：真机摄像头/MediaPipe、S3/S4a 视觉走查与种子 v2 扩容。
+
+### 2.7 W3 四端实施记录（2026-12-19）
+
+| 项 | 结果 | 入口 |
+|---|---|---|
+| S2 家长端 | 首页状态摘要、成长报告、家长课堂、隐私与授权；4 条路由全部可点通 | `apps/s2-parent/`，`/parent/` |
+| S5 咨询服务端 | 单应用双入口：`/counselor/app` 今日/个案/记录/我的，`/counselor/web` 工作台/派单排班/咨询师管理/履约质控 | `apps/s5-counselor/`，`/counselor/` |
+| S6 运营后台 | 运营总览、租户与学校、内容审核、模型与能力、危机值守、工单与 SLA | `apps/s6-ops/`，`/ops/` |
+| S4b 区级管理端 | 区域态势大屏、预警与事件、督办工作台、学校对比、上报与导出；全链路强调聚合与样本抑制 | `apps/s4b-district/`，`/district/` |
+| 共享 UI | 新增 `ConsoleLayout`、`MobileLayout`、控制台/移动样式与格式化工具；`@noopsy/ui` 补齐 `vue-router` 依赖 | `packages/ui/` |
+| Portal | 7 端状态统一为“首发”；S5 卡片增加 `/counselor/app`、`/counselor/web` 两个次级入口 | `apps/portal/src/App.vue` |
+| 数据口径 | S2/S5/S6/S4b 全部使用合成 fixture，页内 `DemoBadge` 标识；无新增后端接口 | 各端 `src/lib/fixtures.ts` |
+| 验证 | `pnpm typecheck`、`pnpm build` 通过；本地 Chrome 逐路由冒烟 `/parent/report`、`/counselor/app`、`/counselor/web`、`/ops/review`、`/district/` 与 Portal 次级链接 | 本地 4176–4180 预览 |
+
+**W3 剩余**：测试环境逐端发布与公网标记/路由验证（见 5.4 发布命令）。
 
 ---
 
@@ -128,7 +143,7 @@
 | FE-01 | 底座收口 | **进行中** | 令牌、`DemoBadge`、`demoInventory`、`?debug=data-source=1` 已完成；待补 `api-client` 的 `data_source` 分流、MediaPipe/轻量人脸降级 |
 | FE-02 | S3 教职工端 | **已完成（MVP）** | 工作台、预警队列、详情/复核、个案/流转、班级看板；故事线 B 可连续走通；视频摘要仍为 fixture |
 | FE-03 | S4a 校级端 | **已完成（MVP）** | 驾驶舱、风险分布、完成率、待复核/超时预警、演示设置；看板接真实聚合，年级/导出用 fixture |
-| FE-04 | S2/S5/S6/S4b | 未开始 | 家长报告与授权、咨询今日/记录、运营总览/审核、区级大屏/督办；W3 交付 |
+| FE-04 | S2/S5/S6/S4b | **已完成（MVP）** | 家长报告与授权、咨询 App/机构 Web、运营总览/审核/值守、区级大屏/督办；均为 fixture，待 W4 视觉走查与离线加固 |
 
 ### 3.3 上线闸门（决定灰度，不阻塞演示）
 
@@ -155,8 +170,8 @@
 | 周次 | 日期 | 目标 | 状态 |
 |---|---|---|---|
 | W1 | 12/21–12/27 | 工程底座 + Portal + S1 | **已完成**（真机摄像头待补测） |
-| W2 | 12/28–1/3 | S3 + S4a + 首发发布 | **进行中**（四端已发布测试环境；真机摄像头待补测） |
-| W3 | 1/4–1/10 | S2 + S5 + S6 + S4b | 未开始 |
+| W2 | 12/28–1/3 | S3 + S4a + 首发发布 | **已完成**（四端已发布测试环境；真机摄像头待补测） |
+| W3 | 1/4–1/10 | S2 + S5 + S6 + S4b | **进行中**（四端已实现，待测试环境发布） |
 | W4 | 1/11–1/17 | 种子 v2、重置、多设备回归、彩排、预验收 | 未开始 |
 
 **关键路径**
