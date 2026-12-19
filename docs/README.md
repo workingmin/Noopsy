@@ -15,8 +15,8 @@
 | 11 | [engineering/project-structure.md](./engineering/project-structure.md) | 项目目录架构（终端、服务、共享包、测试与落地顺序） | v0.1 |
 | 12 | [engineering/backend-bootstrap.md](./engineering/backend-bootstrap.md) | 后端骨架与本地运行（P2：三进程、迁移、鉴权、L1 网关、测评-预警-个案切片） | v0.2 |
 | 13 | [delivery/video-readiness.md](./delivery/video-readiness.md) | 视频能力 P0 上线就绪评审（含设备矩阵、PIPIA/DPIA 模板、闸门台账、灰度与回滚） | v0.2 |
-| 14 | [delivery/demo-plan.md](./delivery/demo-plan.md) | 可演示测试版开发计划（范围、故事线、端侧摄像头、排期、验收） | v0.4 |
-| 15 | [delivery/v1-development-plan.md](./delivery/v1-development-plan.md) | 当前版本开发计划与交接清单（已完成基线、剩余任务、里程碑、验证口径） | v0.1 |
+| 14 | [delivery/demo-plan.md](./delivery/demo-plan.md) | 可演示测试版开发计划（范围、故事线、端侧摄像头、排期、验收） | v0.5 |
+| 15 | [delivery/v1-development-plan.md](./delivery/v1-development-plan.md) | v1 演示版开发计划与交接入口（W1 基线、剩余任务、里程碑、运行验证、W2 接手顺序） | v0.2 |
 
 **视频评审附件（随 13 维护）**
 

@@ -1,6 +1,6 @@
 # Noopsy 可演示测试版开发计划
 
-> 版本：v0.4（范围与视频口径已确认，接口数按契约校正）　|　日期：2026-12-19　|　状态：待启动
+> 版本：v0.5（W1 完成，进入 W2）　|　日期：2026-12-19　|　状态：W1 完成 / W2 待启动
 > 目标：把 `https://noopsy-dev.fornai.im/student/` 等 7 个静态原型路径，切换为可点击、可讲通、可重置的测试版本
 > 关联：`deployment.md`（发布）、`../engineering/project-structure.md`（目录与阶段）、`../engineering/backend-bootstrap.md`（已实现 API）、`../product/functional-spec.md`（功能边界）、`video-readiness.md`（视频闸门）
 
@@ -15,11 +15,20 @@
 
 ---
 
+## 0. 当前状态与交接
+
+- **W1 已完成，W2 待启动**（2026-12-19）：工程底座、Portal、S1 主链路、摄像头授权链路、`GET /api/v1/student/consents`、Caddy 与 `deploy.sh` 调整已完成。
+- 执行状态、剩余任务、测试账号、运行命令、已知阻塞与 W2 接手顺序，统一维护在 `v1-development-plan.md`；本文件只保留范围、故事线、周计划与验收口径，避免两份文档口径漂移。
+- 当前发布阻塞：`deploy.sh` 只允许从 `main` 发布；W1 改动在 `feat/demo-v0`，需评审合并后再发布。
+- 已知环境问题：测试环境后端仍是旧版本，`GET /student/assessment-sessions/{id}` 返回 500；S1 前端当前自动降级为兼容作答模式。
+
+---
+
 ## 1. 先定义什么叫“可演示”
 
 当前线上是“原型画廊”：一个页面并排展示 3–5 个手机框，除心情按钮外没有真实交互。它适合评审设计，不适合演示产品。
 
-本计划中的“可演示测试版”必须同时满足 5 条：
+本计划中的“可演示测试版”必须同时满足 6 条：
 
 1. **单屏应用壳**：每个路径打开就是一个可用的终端，不是设计稿拼贴。
 2. **能走完主链路**：至少 4 条故事线可以连续点击完成，不靠讲解人手动切页面。
@@ -42,12 +51,12 @@
 
 | 项 | 现状 |
 |---|---|
-| `/student/` | HTTP 200，静态原型，`BUILD_INFO` 为 `source=prototype`、`commit=f62489f` |
-| `/` | 原型索引页，7 个终端入口 |
+| `/student/` | 线上仍为静态原型；本地 `apps/s1-student` 已实现可点击版，待合并发布 |
+| `/` | 线上仍为原型索引页；本地 `apps/portal` 已实现演示启动台 |
 | API | `https://noopsy-dev.fornai.im/api/v1/meta/version` 返回 `env=test`、`ai_gateway=true`、`dev_sessions=false` |
 | 登录 | 班级码登录已可用：学校码 `3301060001`、班级码 `7-3-2026`、姓名 `林小满` |
-| 摄像头/麦克风 | Caddy 当前全局发送 `Permissions-Policy: camera=(), microphone=()`；本期需为 `/student/` 单独放开，其余路径保持禁用 |
-| 仓库 | `apps/` 仅有规划，无前端代码；`main` 工作区有未提交的 P2 改动 |
+| 摄像头/麦克风 | 仓库 Caddy 已改为仅 `/student/` 放开；测试环境尚未应用 |
+| 仓库 | `apps/portal`、`apps/s1-student` 与 `packages/*` 已落地；P2 改动已收拢到 `feat/demo-v0` |
 | 发布 | `deploy.sh` 要求 `main` 分支且工作区干净，按 app 独立构建、原子切换、可回滚 |
 
 ### 2.2 各终端可演示程度
@@ -327,7 +336,7 @@ packages/api-client
 
 - 已完成：Portal/S1 脚手架、branding preset、`DemoBadge`、`demoInventory` 与 `?debug=data-source=1`、班级码登录、测评作答/提交/结果、求助页、摄像头本地预览与授权会话链路、`GET /api/v1/student/consents`（含 OpenAPI 与路由测试）、Caddy `/student/*` 摄像头策略、`deploy.sh` 页面标记。
 - 已验证：周可欣账号 8 题保存（PATCH 200）→ 提交（202）→ 结果（200）；摄像头以模拟媒体流验证预览、暂停、关闭与授权接口 404 时降级为本地预览。
-- 待完成：MediaPipe 人脸模型加载与目标设备性能实测（并入 W2 端侧特征）；W1 改动提交与 main 分支发布。
+- 待完成：MediaPipe 人脸模型加载与目标设备性能实测（并入 W2 端侧特征）；W1 改动合并 `main` 后发布测试环境（`deploy.sh` 当前只允许从 `main` 发布）。
 
 **W2 详细任务**
 
@@ -369,8 +378,8 @@ packages/api-client
 
 ### 7.1 前置条件
 
-- 当前 `main` 工作区有未提交的 P2 改动。发布前必须先在 `feat/*` 分支完成评审、提交并合入 `main`，否则 `deploy.sh` 会拒绝发布。
-- 现有 P2 改动先跑通 `go vet ./...`、`go test -race ./...` 和 `scripts/smoke-p2.py`，再冻结发布基线。
+- P2 与 W1 改动已在 `feat/demo-v0` 提交并推送。发布前必须完成评审并合入 `main`，否则 `deploy.sh` 会拒绝发布。
+- 合并前跑通 `pnpm typecheck`、`pnpm build`、`go build ./...`、`go test ./internal/api/...`；合并后再跑 `deploy.sh` 的发布前检查。
 
 ### 7.2 构建与发布
 
