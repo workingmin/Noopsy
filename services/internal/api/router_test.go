@@ -25,12 +25,25 @@ type testApp struct {
 
 func newApp(t *testing.T, devSessions bool) *testApp {
 	t.Helper()
-	cfg := config.API{
+	return newAppWithConfig(t, config.API{
 		Env:           "dev",
 		SessionSecret: testSecret,
 		SessionTTL:    time.Hour,
 		DevSessions:   devSessions,
 		MaxBodyBytes:  1 << 20,
+	})
+}
+
+func newAppWithConfig(t *testing.T, cfg config.API) *testApp {
+	t.Helper()
+	if cfg.SessionSecret == "" {
+		cfg.SessionSecret = testSecret
+	}
+	if cfg.SessionTTL == 0 {
+		cfg.SessionTTL = time.Hour
+	}
+	if cfg.MaxBodyBytes == 0 {
+		cfg.MaxBodyBytes = 1 << 20
 	}
 	signer, err := authn.NewSigner(cfg.SessionSecret, cfg.SessionTTL)
 	if err != nil {
@@ -49,6 +62,11 @@ func newApp(t *testing.T, devSessions bool) *testApp {
 
 func (a *testApp) do(t *testing.T, method, path, body string, cookies ...*http.Cookie) *httptest.ResponseRecorder {
 	t.Helper()
+	return a.doHeaders(t, method, path, body, nil, cookies...)
+}
+
+func (a *testApp) doHeaders(t *testing.T, method, path, body string, headers map[string]string, cookies ...*http.Cookie) *httptest.ResponseRecorder {
+	t.Helper()
 	var reader io.Reader
 	if body != "" {
 		reader = strings.NewReader(body)
@@ -56,6 +74,9 @@ func (a *testApp) do(t *testing.T, method, path, body string, cookies ...*http.C
 	req := httptest.NewRequest(method, path, reader)
 	if body != "" {
 		req.Header.Set("Content-Type", "application/json")
+	}
+	for key, value := range headers {
+		req.Header.Set(key, value)
 	}
 	for _, c := range cookies {
 		req.AddCookie(c)
@@ -246,5 +267,64 @@ func TestEnvelopeHasTraceID(t *testing.T) {
 	}
 	if !strings.Contains(rec.Body.String(), `"trace_id":"trace-12345678"`) {
 		t.Fatalf("body: %s", rec.Body.String())
+	}
+}
+
+func TestDemoSessionDisabled(t *testing.T) {
+	app := newAppWithConfig(t, config.API{Env: "dev", DemoMode: false, DemoKey: "k"})
+	rec := app.doHeaders(t, http.MethodPost, "/api/v1/auth/demo-sessions", `{"persona":"s3-psy"}`,
+		map[string]string{"X-Demo-Key": "k"})
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("want 404 when demo mode off, got %d: %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestDemoSessionRejectsWrongKey(t *testing.T) {
+	app := newAppWithConfig(t, config.API{Env: "test", DemoMode: true, DemoKey: "expected"})
+	rec := app.doHeaders(t, http.MethodPost, "/api/v1/auth/demo-sessions", `{"persona":"s3-psy"}`,
+		map[string]string{"X-Demo-Key": "wrong"})
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("want 403 for wrong demo key, got %d: %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestDemoSessionIssuesTerminalCookie(t *testing.T) {
+	app := newAppWithConfig(t, config.API{Env: "test", DemoMode: true, DemoKey: "expected"})
+	rec := app.doHeaders(t, http.MethodPost, "/api/v1/auth/demo-sessions", `{"persona":"s4a-leader"}`,
+		map[string]string{"X-Demo-Key": "expected"})
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("want 201, got %d: %s", rec.Code, rec.Body.String())
+	}
+	for _, cookie := range rec.Result().Cookies() {
+		if cookie.Name == authn.CookieName("s4a") && cookie.Value != "" {
+			return
+		}
+	}
+	t.Fatalf("cookie %s not set", authn.CookieName("s4a"))
+}
+
+func TestSessionTerminalHintPicksMatchingCookie(t *testing.T) {
+	app := newApp(t, true)
+	s3 := app.devSession(t, "s3", "psy_teacher", "王老师")
+	s4a := app.devSession(t, "s4a", "school_leader", "赵校长")
+	rec := app.doHeaders(t, http.MethodGet, "/api/v1/auth/session", "",
+		map[string]string{"X-Terminal": "s4a"}, s3, s4a)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"terminal":"s4a"`) {
+		t.Fatalf("want s4a session, got %d: %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestSchoolConsoleRoutesAcceptS4aSession(t *testing.T) {
+	app := newApp(t, true)
+	s4a := app.devSession(t, "s4a", "school_leader", "赵校长")
+	for _, path := range []string{"/api/v1/school/dashboard", "/api/v1/school/alerts"} {
+		rec := app.do(t, http.MethodGet, path, "", s4a)
+		if rec.Code != http.StatusServiceUnavailable {
+			t.Fatalf("%s want 503 with store nil, got %d: %s", path, rec.Code, rec.Body.String())
+		}
+	}
+	rec := app.do(t, http.MethodGet, "/api/v1/staff/dashboard/school", "", s4a)
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("s4a cookie must not authenticate /staff path, got %d: %s", rec.Code, rec.Body.String())
 	}
 }

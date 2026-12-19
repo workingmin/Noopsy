@@ -63,9 +63,15 @@ func (m *Middleware) Authenticate(next http.Handler) http.Handler {
 			credentials = append(credentials, credential{token: strings.TrimSpace(strings.TrimPrefix(header, "Bearer ")), source: "bearer"})
 		}
 		if !scoped && len(credentials) == 0 {
-			for _, t := range registry {
-				if c, err := r.Cookie(t.Cookie); err == nil && c.Value != "" {
-					credentials = append(credentials, credential{token: c.Value, source: "cookie", terminal: t.Code})
+			if hint, ok := TerminalByCode(strings.ToLower(strings.TrimSpace(r.Header.Get("X-Terminal")))); ok {
+				if c, err := r.Cookie(hint.Cookie); err == nil && c.Value != "" {
+					credentials = append(credentials, credential{token: c.Value, source: "cookie", terminal: hint.Code})
+				}
+			} else {
+				for _, t := range registry {
+					if c, err := r.Cookie(t.Cookie); err == nil && c.Value != "" {
+						credentials = append(credentials, credential{token: c.Value, source: "cookie", terminal: t.Code})
+					}
 				}
 			}
 		}

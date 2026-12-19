@@ -202,7 +202,144 @@ export type AssessmentResult = {
   alert_level: string | null;
 };
 
+export type DemoSessionResult = {
+  persona: string;
+  session_token: string;
+  expires_at: string;
+  terminal: string;
+  role: string;
+  scope: string;
+  display_name: string;
+  tenant_id: string;
+};
+
+export type PageMeta = {
+  limit: number;
+  next_cursor: string | null;
+  has_more: boolean;
+  total?: number | null;
+};
+
+export type ListPage<T> = {
+  items: T[];
+  page: PageMeta;
+};
+
+export type StaffAlertSummary = {
+  id: string;
+  student_id: string;
+  student_name: string;
+  class_name: string;
+  source: string;
+  level: string;
+  status: string;
+  score: number | null;
+  sla_due_at: string;
+  created_at: string;
+  version: number;
+  case_id: string | null;
+  overdue: boolean;
+};
+
+export type StaffAlertEvent = {
+  id: string;
+  action: string;
+  from_status: string | null;
+  to_status: string;
+  note?: string;
+  actor_name: string | null;
+  created_at: string;
+};
+
+export type StaffAlertDetail = StaffAlertSummary & {
+  reasons: Array<Record<string, unknown>>;
+  events: StaffAlertEvent[];
+  case: { id: string; status: string; level: string; owner_name: string | null; version: number } | null;
+};
+
+export type AlertReviewInput = {
+  decision: "exclude" | "confirm" | "escalate";
+  disposition?: "self_help" | "refer_org" | "refer_medical" | "follow_up";
+  reason: string;
+  evidence_refs?: string[];
+  assignee_id?: string;
+};
+
+export type AlertReviewResult = {
+  alert_id: string;
+  status: string;
+  version: number;
+  case_id: string | null;
+  allowed_actions: string[];
+};
+
+export type StaffCaseSummary = {
+  id: string;
+  student_id: string;
+  student_name: string;
+  class_name: string;
+  level: string;
+  status: string;
+  owner_name: string | null;
+  opened_at: string;
+  updated_at: string;
+  version: number;
+  alert_id: string;
+};
+
+export type StaffCaseAction = {
+  id: string;
+  action_type: string;
+  occurred_at: string;
+  visibility: string;
+};
+
+export type StaffCaseDetail = StaffCaseSummary & {
+  actions: StaffCaseAction[];
+};
+
+export type CaseTransitionInput = {
+  action: string;
+  to_status: string;
+  reason: string;
+};
+
+export type CaseTransitionResult = {
+  case_id: string;
+  status: string;
+  version: number;
+  allowed_actions: string[];
+};
+
+export type SchoolDashboard = {
+  generated_at: string;
+  school_id: string;
+  totals: {
+    students: number;
+    targets: number;
+    submitted: number;
+    in_progress: number;
+    pending: number;
+    completion_rate: number;
+    alerts_pending: number;
+    alerts_overdue: number;
+  };
+  risk_levels: Record<string, number>;
+  alert_levels: Record<string, number>;
+  tasks: Array<{
+    id: string;
+    title: string;
+    status: string;
+    start_at: string;
+    end_at: string;
+    targets: number;
+    submitted: number;
+    completion_rate: number;
+  }>;
+};
+
 const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "/api/v1";
+const DEMO_KEY = (import.meta.env.VITE_DEMO_KEY as string | undefined) ?? "dev-demo-key";
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
@@ -252,7 +389,14 @@ function jsonBody(value: unknown): string {
 }
 
 export const api = {
-  session: () => request<SessionInfo>("/auth/session"),
+  session: (terminal?: string) =>
+    request<SessionInfo>("/auth/session", terminal ? { headers: { "X-Terminal": terminal } } : {}),
+  demoLogin: (persona: string, demoKey = DEMO_KEY) =>
+    request<DemoSessionResult>("/auth/demo-sessions", {
+      method: "POST",
+      headers: { "X-Demo-Key": demoKey },
+      body: jsonBody({ persona }),
+    }),
   loginWithClassCode: (input: ClassCodeLoginInput) =>
     request<ClassCodeLoginResult>("/auth/class-code/sessions", {
       method: "POST",
@@ -309,4 +453,51 @@ export const api = {
       headers: { "Idempotency-Key": crypto.randomUUID() },
       body: jsonBody({}),
     }),
+  listStaffAlerts: (params: { status?: string; level?: string; limit?: number; cursor?: string } = {}) => {
+    const query = new URLSearchParams();
+    if (params.status) query.set("status", params.status);
+    if (params.level) query.set("level", params.level);
+    if (params.limit) query.set("limit", String(params.limit));
+    if (params.cursor) query.set("cursor", params.cursor);
+    const suffix = query.size > 0 ? `?${query.toString()}` : "";
+    return request<ListPage<StaffAlertSummary>>(`/staff/alerts${suffix}`);
+  },
+  getStaffAlert: (id: string) => request<StaffAlertDetail>(`/staff/alerts/${id}`),
+  reviewStaffAlert: (id: string, input: AlertReviewInput, version: number) =>
+    request<AlertReviewResult>(`/staff/alerts/${id}/reviews`, {
+      method: "POST",
+      headers: {
+        "If-Match": String(version),
+        "Idempotency-Key": crypto.randomUUID(),
+      },
+      body: jsonBody(input),
+    }),
+  listStaffCases: (params: { status?: string; limit?: number; cursor?: string } = {}) => {
+    const query = new URLSearchParams();
+    if (params.status) query.set("status", params.status);
+    if (params.limit) query.set("limit", String(params.limit));
+    if (params.cursor) query.set("cursor", params.cursor);
+    const suffix = query.size > 0 ? `?${query.toString()}` : "";
+    return request<ListPage<StaffCaseSummary>>(`/staff/cases${suffix}`);
+  },
+  getStaffCase: (id: string) => request<StaffCaseDetail>(`/staff/cases/${id}`),
+  transitionStaffCase: (id: string, input: CaseTransitionInput, version: number) =>
+    request<CaseTransitionResult>(`/staff/cases/${id}/transitions`, {
+      method: "POST",
+      headers: {
+        "If-Match": String(version),
+        "Idempotency-Key": crypto.randomUUID(),
+      },
+      body: jsonBody(input),
+    }),
+  getSchoolDashboard: () => request<SchoolDashboard>("/staff/dashboard/school"),
+  listSchoolAlerts: (params: { status?: string; limit?: number; cursor?: string } = {}) => {
+    const query = new URLSearchParams();
+    if (params.status) query.set("status", params.status);
+    if (params.limit) query.set("limit", String(params.limit));
+    if (params.cursor) query.set("cursor", params.cursor);
+    const suffix = query.size > 0 ? `?${query.toString()}` : "";
+    return request<ListPage<StaffAlertSummary>>(`/school/alerts${suffix}`);
+  },
+  getSchoolConsoleDashboard: () => request<SchoolDashboard>("/school/dashboard"),
 };

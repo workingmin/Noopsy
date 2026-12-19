@@ -1,14 +1,14 @@
 # apps · 终端应用
 
-7 个终端与 1 个入口页，独立构建、独立发布。当前为目录规划，首个应用初始化时创建对应子目录。
+7 个终端与 1 个入口页，独立构建、独立发布。Portal、S1、S3、S4a 已落地；其余终端按 W3 计划补齐。
 
 | 目录 | 终端 | 形态 | 发布路径 |
 |---|---|---|---|
 | `portal/` | 入口与原型索引 | 静态页 | `/` |
 | `s1-student/` | S1 学生端 | H5 优先，APP 壳后置 | `/student/` |
 | `s2-parent/` | S2 家长端 | H5 优先，小程序后置 | `/parent/` |
-| `s3-staff/` | S3 教职工端 | PC + 移动 H5 | `/staff/` |
-| `s4a-school/` | S4a 校级管理端 | PC Web | `/school/` |
+| `s3-staff/` | S3 教职工端 | PC + 移动 H5 | `/staff/`（可演示） |
+| `s4a-school/` | S4a 校级管理端 | PC Web | `/school/`（可演示） |
 | `s4b-district/` | S4b 区级管理端 | PC Web + 大屏 | `/district/` |
 | `s5-counselor/` | S5 咨询服务端 | 移动 H5 + 机构 Web | `/counselor/` |
 | `s6-ops/` | S6 运营后台 | PC Web | `/ops/` |

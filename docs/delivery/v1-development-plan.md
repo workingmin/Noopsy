@@ -1,6 +1,6 @@
 # Noopsy v1 演示版开发计划（交接版）
 
-> 版本：v0.2　|　日期：2026-12-19　|　分支：`feat/demo-v0`　|　状态：W1 完成，W2 待启动
+> 版本：v0.3　|　日期：2026-12-19　|　分支：`feat/demo-v0`　|　状态：W1 完成 / W2 进行中（BE-05、FE-02、FE-03 MVP 已完成）
 > 目标：4 周内交付可演示测试版（Portal + S1 + S3 + S4a 首发），W4 末完成预验收演示
 > 关联：`demo-plan.md`（范围、故事线与验收）、`video-readiness.md`（Gate A/B）、`../product/functional-spec.md`（F3-10/F3-11 为 P0）、`../engineering/api-spec.md`（契约口径）
 
@@ -54,8 +54,14 @@
 - [x] 改 Caddy `/student/*` 摄像头策略与 `deploy.sh` 页面标记
 - [x] 增加演示数据清单 `?debug=data-source=1`
 - [x] 完成 typecheck、build、Go 测试、测评全链路与摄像头模拟验证
+- [x] 落 `POST /api/v1/auth/demo-sessions`：固定 persona、`X-Demo-Key`、2h TTL、审计
+- [x] 新建 `apps/s3-staff`：工作台、预警队列/详情/复核、个案/流转、班级看板、视频摘要（fixture）
+- [x] 新建 `apps/s4a-school`：校级驾驶舱、风险分布、完成率、年级对比/导出（fixture）、演示设置
+- [x] 种子 v1：12 名学生、6 份测评结果、3 条待复核预警、2 个个案与时间线
+- [x] 修复同浏览器多终端登录时 `/auth/session` 取错 Cookie：增加 `X-Terminal` 提示
+- [x] `scripts/demo-reset.sh`：清理演示租户运行时数据、重跑种子，可选清演示会话审计；任务目标状态重复 seed 可恢复
 - [ ] 真机摄像头性能与 MediaPipe/端侧特征（W2）
-- [ ] 合并 `main` 并发布测试环境（待负责人确认）
+- [ ] 发布测试环境（W1 已合入 `main`；仍需负责人确认后按 7.2 逐端发布）
 
 ### 2.3 已验证
 
@@ -63,12 +69,14 @@
 - S1 测评链路（周可欣）：班级码登录 → 开始作答 → 8 题 `PATCH 200` → 提交 `202` → 结果 `200`（总分 12）。
 - 摄像头链路：用 `canvas.captureStream()` 模拟媒体流验证预览、帧率/亮度/动作采样、暂停、彻底关闭，以及授权接口 404 时降级为本地预览。
 - Portal preset 切换、`?debug=data-source=1` 数据源清单已验证。
+- 临时 PostgreSQL 16 集群实跑：4 个迁移 + `seed-dev.sql` 成功（12 学生/6 预警/2 个案/6 结果）；模拟测评提交、预警确认建个案、AI/视频会话与演示审计后，`demo-reset.sh --clear-audit` 在 1 秒内恢复初始计数并清空演示会话审计；重复执行 seed 可将任务目标从 `submitted` 恢复为 `pending`。
+- 真实 API（临时 PG16 + 种子）联调：S3 persona 看到 3 条待复核、2 个个案；复核确认后变为 2 条待复核、3 个个案，S4a `/school/dashboard` 同步显示 2 条待复核；执行重置后恢复 3/2。S4a 已改用 `/school/dashboard` 与 `/school/alerts`，不再借用 `/staff/*` 会话。
 
 ### 2.4 契约盘点
 
-- 240 个路径 / 271 个操作；`implemented` 39 个，`planned` 232 个；`gen-openapi.py --check` 无漂移。
-- 已实现分布：student 17、staff 10、auth 4、meta 3、counselor 2、callbacks 1、health 2。
-- 剩余 planned 分布：ops 52、staff 34、student 31、counselor 30、school 27、parent 24、district 20、auth 7、open 4、callbacks 3。
+- 242 个路径 / 273 个操作；`implemented` 42 个，`planned` 231 个；`gen-openapi.py --check` 无漂移。
+- 已实现分布：meta/auth 8、student 17、staff 10、school 2、counselor 2、callbacks 1、health 2。
+- 剩余 planned 分布：ops 52、staff 34、student 31、counselor 30、school 26、parent 24、district 20、meta 7、integrations 7。
 
 ### 2.5 工作区与环境事实
 
@@ -76,9 +84,24 @@
 - 交接时先执行 `git status`；如有未提交文件，评审后提交并推送，不要丢弃。
 - `deploy.sh` 仍只允许从 `main` 发布；发布前需要完成评审与合并。
 - 服务端目录：`services/`（Go）；前端目录：`apps/`、`packages/`（pnpm + Vite + Vue 3）。
-- 本地开发地址：Portal `http://localhost:5173/`，S1 `http://localhost:5174/student/`。
+- 本地开发地址：Portal `http://localhost:5173/`，S1 `http://localhost:5174/student/`，S3 `http://localhost:5175/staff/`，S4a `http://localhost:5176/school/`。
 - S1 开发代理：`VITE_API_PROXY=https://noopsy-dev.fornai.im`；生产环境由 Caddy 将 `/api/*` 反代到 `127.0.0.1:9200`。
-- S3、S4a、S2、S5、S6、S4b 尚未创建应用。
+- S3、S4a 已创建；S2、S5、S6、S4b 尚未创建。
+
+### 2.6 W2 首批实施记录（2026-12-19）
+
+| 项 | 结果 | 入口 |
+|---|---|---|
+| 演示会话 | `POST /api/v1/auth/demo-sessions`；persona：`s3-psy`、`s3-head`、`s4a-leader` | `services/internal/api/handlers_demo.go`，测试见 `router_test.go` |
+| 演示身份种子 | 新增赵校长、李老师账号与角色；S3 心理老师/班主任、S4a 校领导 | `scripts/seed-dev.sql` |
+| S3 教职工端 | 工作台、预警筛选/详情/复核、个案台账/流转、班级看板、视频摘要 fixture | `apps/s3-staff/` |
+| S4a 校级端 | 驾驶舱、风险分布、完成率、待复核预警、年级/导出 fixture、品牌演示设置 | `apps/s4a-school/` |
+| 多终端会话 | 新增 `X-Terminal` 提示，`/auth/session` 按终端选 Cookie | `services/internal/platform/authn/middleware.go` |
+| 契约 | 242 路径 / 273 操作，implemented 42；S4a 改用 `/school/dashboard` 与 `/school/alerts`；`gen-openapi.py --check` 通过 | `contracts/openapi/tap.v1.yaml` |
+| 验证 | `pnpm typecheck`、`pnpm build`、`go test ./...` 通过；S3/S4a 用 mock API 在 Chrome 走通登录、复核、建个案、流转、驾驶舱与品牌设置 | 本地 5175/5176 |
+| 演示重置 | `demo-reset.sh` 清理运行时数据并重跑种子；临时 PG16 集群实测 1 秒内恢复，append-only 触发器在事务内临时关闭后恢复 | `scripts/demo-reset.sh`、`scripts/demo-reset.sql` |
+
+**W2 剩余**：测试环境发布、真机摄像头/MediaPipe、S3/S4a 视觉走查与种子 v2 扩容。
 
 ---
 
@@ -92,7 +115,7 @@
 |---|---|---|---|
 | BE-02 | `GET /api/v1/student/consents` 落地 | **已完成** | 支持 `consent_type`、`active_only`；OpenAPI、路由测试、种子已同步 |
 | BE-03 | S1 视频会话接入 | **进行中** | 已带 `consent_id` 创建会话、关闭清理；待补 `signals` 上报与端侧特征 |
-| BE-05 | 演示会话 `POST /api/v1/auth/demo-sessions` | **未开始（W2 第一优先）** | `DEMO_MODE=true` + `X-Demo-Key`，固定 persona，TTL 2h；S3/S4a 测试环境登录依赖此接口 |
+| BE-05 | 演示会话 `POST /api/v1/auth/demo-sessions` | **已完成** | `DEMO_MODE=true` + `X-Demo-Key`，固定 persona，TTL 2h，写审计；契约与测试已同步 |
 | BE-01 | S4a 视频开关管理接口 | 未开始 | 读取/更新 `tenant.settings.video.enabled`，写 `audit_log`，权限限校级管理员 |
 | BE-04 | `multimodal.session.analyze` 接网关模型 | 未开始 | 保留规则回切与灰度比例；不阻塞演示 |
 | BE-06 | demo branding `GET/PUT /api/v1/demo/branding` | 可选 | 仅 `DEMO_MODE`；不启用时走 `demo-config.json` + `localStorage` |
@@ -102,8 +125,8 @@
 | 编号 | 任务 | 状态 | 说明与完成标准 |
 |---|---|---|---|
 | FE-01 | 底座收口 | **进行中** | 令牌、`DemoBadge`、`demoInventory`、`?debug=data-source=1` 已完成；待补 `api-client` 的 `data_source` 分流、MediaPipe/轻量人脸降级 |
-| FE-02 | S3 教职工端 | 未开始 | 工作台、预警队列、预警详情/复核、个案详情/流转、班级看板；故事线 B 连续走通 |
-| FE-03 | S4a 校级端 | 未开始 | 驾驶舱、风险分布、完成率、待复核/超时预警、演示设置（preset 切换）；看板接真实聚合，导出用 fixture |
+| FE-02 | S3 教职工端 | **已完成（MVP）** | 工作台、预警队列、详情/复核、个案/流转、班级看板；故事线 B 可连续走通；视频摘要仍为 fixture |
+| FE-03 | S4a 校级端 | **已完成（MVP）** | 驾驶舱、风险分布、完成率、待复核/超时预警、演示设置；看板接真实聚合，年级/导出用 fixture |
 | FE-04 | S2/S5/S6/S4b | 未开始 | 家长报告与授权、咨询今日/记录、运营总览/审核、区级大屏/督办；W3 交付 |
 
 ### 3.3 上线闸门（决定灰度，不阻塞演示）
@@ -120,7 +143,7 @@
 |---|---|---|---|
 | OPS-01 | Caddy 仅对 `/student/*` 放开摄像头；补 WASM/Worker CSP | **仓库已完成，待应用** | 部署后用 `curl -sSI` 逐路径核对；其他端仍禁用 |
 | OPS-02 | `build-static.sh` 映射各 app `dist/`；`deploy.sh` 按页面标记识别 | **进行中** | 页面标记已改；`FRONTEND_SRC_*` 发布链路待实跑 |
-| OPS-03 | `seed-demo.sql` 幂等种子；`demo-reset.sh` 60 秒恢复 | 未开始 | 连续演示两次结果一致；手机号掩码、无身份证号 |
+| OPS-03 | `seed-demo.sql` 幂等种子；`demo-reset.sh` 60 秒恢复 | **已完成** | 种子 v1 已扩到 12 学生/6 结果/3 待复核/2 个案；临时 PG16 集群实测重置 1 秒内恢复，发布后再在测试环境复核一次 |
 | OPS-04 | 离线 fixture、API 故障降级、演示数据过滤自检 | 未开始 | 断网/断 API 不白屏；真实失败不被伪装成成功 |
 | QA-01 | 按 `demo-plan.md` 第 8 节 V1–V13 验收 | 未开始 | 验收记录归档 |
 
@@ -131,7 +154,7 @@
 | 周次 | 日期 | 目标 | 状态 |
 |---|---|---|---|
 | W1 | 12/21–12/27 | 工程底座 + Portal + S1 | **已完成**（真机摄像头待补测） |
-| W2 | 12/28–1/3 | S3 + S4a + 首发发布 | 待启动 |
+| W2 | 12/28–1/3 | S3 + S4a + 首发发布 | **进行中**（S3/S4a MVP 完成，待发布） |
 | W3 | 1/4–1/10 | S2 + S5 + S6 + S4b | 未开始 |
 | W4 | 1/11–1/17 | 种子 v2、重置、多设备回归、彩排、预验收 | 未开始 |
 

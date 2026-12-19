@@ -184,6 +184,7 @@
 | POST | `/auth/sms-codes` | 发送登录/二次验证短信 | F8-01 | `public` |
 | POST | `/auth/sessions` | 手机号 + 密码或验证码登录 | F8-01 | `public` |
 | POST | `/auth/class-code/sessions` | 班级码零注册登录，签发普查会话 | F1-03 | `public` |
+| POST | `/auth/demo-sessions` | 演示环境固定 persona 会话（需 `X-Demo-Key`） | F8-01 | `public` |
 | POST | `/auth/wechat/sessions` | 微信授权码换取会话 | F8-01 | `public` |
 | POST | `/auth/sso/sessions` | 教育云/企微/钉钉 OIDC 或 CAS 登录 | F8-01、F7-04 | `public` |
 | POST | `/auth/activations` | 邀请码激活并设置密码 | F8-01 | `public` |
@@ -350,6 +351,7 @@
 | POST | `/school/gateway/sync-jobs` | 触发组织或学籍同步 | F7-04 | `school` |
 | GET | `/school/gateway/sync-jobs/{id}` | 同步结果与差异 | F7-04 | `school` |
 | GET | `/school/dashboard` | 校级驾驶舱 | F7-02 | `school` |
+| GET | `/school/alerts` | 待复核预警列表（校级聚合） | F2-02、F7-02 | `school` |
 | GET | `/school/submissions` | 向区县上报的记录 | F2-08、F7-03 | `school` |
 | POST | `/school/submissions` | 提交危机事件或统计上报 | F2-08 | `school` |
 | GET | `/school/audit-logs` | 校内审计查询 | F8-05 | `school` |
