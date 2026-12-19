@@ -1,6 +1,6 @@
 # Noopsy 可演示测试版开发计划
 
-> 版本：v0.6（W2 进行中）　|　日期：2026-12-19　|　状态：W1 完成 / W2 进行中（S3、S4a MVP 已落地）
+> 版本：v0.7（W2 四端已发布）　|　日期：2026-12-19　|　状态：W1 完成 / W2 四端已发布测试环境（真机摄像头待补测）
 > 目标：把 `https://noopsy-dev.fornai.im/student/` 等 7 个静态原型路径，切换为可点击、可讲通、可重置的测试版本
 > 关联：`deployment.md`（发布）、`../engineering/project-structure.md`（目录与阶段）、`../engineering/backend-bootstrap.md`（已实现 API）、`../product/functional-spec.md`（功能边界）、`video-readiness.md`（视频闸门）
 
@@ -17,9 +17,9 @@
 
 ## 0. 当前状态与交接
 
-- **W1 已完成，W2 进行中**（2026-12-19）：工程底座、Portal、S1 主链路、摄像头授权链路、`GET /api/v1/student/consents`、Caddy 与 `deploy.sh` 调整已完成；W2 已落演示 persona 会话、S3 教职工端与 S4a 校级端 MVP。
+- **W1 已完成，W2 四端已发布**（2026-12-19）：工程底座、Portal、S1 主链路、摄像头授权链路、`GET /api/v1/student/consents`、Caddy 与 `deploy.sh` 调整已完成；W2 已落演示 persona 会话、S3 教职工端与 S4a 校级端，并发布到测试环境。
 - 执行状态、剩余任务、测试账号、运行命令、已知阻塞与 W2 接手顺序，统一维护在 `v1-development-plan.md`；本文件只保留范围、故事线、周计划与验收口径，避免两份文档口径漂移。
-- 当前发布阻塞：W1 已合入 `main`；W2 改动仍在 `feat/demo-v0`，需评审合并后再按 7.2 逐端发布。
+- 发布状态：W2 已合并 `main` 并按 7.2 发布 API/Portal/S1/S3/S4a；Caddy 已应用 `/student/*` 摄像头策略。
 - 已知环境问题：测试环境后端仍是旧版本，`GET /student/assessment-sessions/{id}` 返回 500；S1 前端当前自动降级为兼容作答模式。
 
 ---
@@ -343,7 +343,7 @@ DATABASE_URL=postgresql://... scripts/demo-reset.sh --clear-audit
 
 - 已完成：Portal/S1 脚手架、branding preset、`DemoBadge`、`demoInventory` 与 `?debug=data-source=1`、班级码登录、测评作答/提交/结果、求助页、摄像头本地预览与授权会话链路、`GET /api/v1/student/consents`（含 OpenAPI 与路由测试）、Caddy `/student/*` 摄像头策略、`deploy.sh` 页面标记。
 - 已验证：周可欣账号 8 题保存（PATCH 200）→ 提交（202）→ 结果（200）；摄像头以模拟媒体流验证预览、暂停、关闭与授权接口 404 时降级为本地预览。
-- 待完成：MediaPipe 人脸模型加载与目标设备性能实测（并入 W2 端侧特征）；W1 改动合并 `main` 后发布测试环境（`deploy.sh` 当前只允许从 `main` 发布）。
+- 待完成：MediaPipe 人脸模型加载与目标设备性能实测（并入 W2 端侧特征）；四端已于 2026-12-19 发布测试环境。
 
 **W2 详细任务**
 

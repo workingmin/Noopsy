@@ -1,6 +1,6 @@
 # Noopsy v1 演示版开发计划（交接版）
 
-> 版本：v0.3　|　日期：2026-12-19　|　分支：`feat/demo-v0`　|　状态：W1 完成 / W2 进行中（BE-05、FE-02、FE-03 MVP 已完成）
+> 版本：v0.4　|　日期：2026-12-19　|　分支：`main`　|　状态：W1 完成 / W2 四端已发布测试环境（真机摄像头待补测）
 > 目标：4 周内交付可演示测试版（Portal + S1 + S3 + S4a 首发），W4 末完成预验收演示
 > 关联：`demo-plan.md`（范围、故事线与验收）、`video-readiness.md`（Gate A/B）、`../product/functional-spec.md`（F3-10/F3-11 为 P0）、`../engineering/api-spec.md`（契约口径）
 
@@ -61,7 +61,7 @@
 - [x] 修复同浏览器多终端登录时 `/auth/session` 取错 Cookie：增加 `X-Terminal` 提示
 - [x] `scripts/demo-reset.sh`：清理演示租户运行时数据、重跑种子，可选清演示会话审计；任务目标状态重复 seed 可恢复
 - [ ] 真机摄像头性能与 MediaPipe/端侧特征（W2）
-- [ ] 发布测试环境（W1 已合入 `main`；仍需负责人确认后按 7.2 逐端发布）
+- [x] 发布测试环境（2026-12-19：API `20261219144544-b3746a8`；Portal/S1/S3/S4a `2026121914460x-b3746a8`；Caddy 摄像头头 `7f893cb`）
 
 ### 2.3 已验证
 
@@ -71,6 +71,7 @@
 - Portal preset 切换、`?debug=data-source=1` 数据源清单已验证。
 - 临时 PostgreSQL 16 集群实跑：4 个迁移 + `seed-dev.sql` 成功（12 学生/6 预警/2 个案/6 结果）；模拟测评提交、预警确认建个案、AI/视频会话与演示审计后，`demo-reset.sh --clear-audit` 在 1 秒内恢复初始计数并清空演示会话审计；重复执行 seed 可将任务目标从 `submitted` 恢复为 `pending`。
 - 真实 API（临时 PG16 + 种子）联调：S3 persona 看到 3 条待复核、2 个个案；复核确认后变为 2 条待复核、3 个个案，S4a `/school/dashboard` 同步显示 2 条待复核；执行重置后恢复 3/2。S4a 已改用 `/school/dashboard` 与 `/school/alerts`，不再借用 `/staff/*` 会话。
+- 测试环境公网验证：`/student/`、`/staff/`、`/school/` 页面标记正确；S1 班级码登录成功；S3 待复核 3、S4a 驾驶舱 12 学生/6 提交/3 待复核；线上复核确认后变为 2 待复核/3 个案，重置后恢复 3/2；`/student/` 返回 `camera=(self)`，其余端保持 `camera=()`。
 
 ### 2.4 契约盘点
 
@@ -101,7 +102,7 @@
 | 验证 | `pnpm typecheck`、`pnpm build`、`go test ./...` 通过；S3/S4a 用 mock API 在 Chrome 走通登录、复核、建个案、流转、驾驶舱与品牌设置 | 本地 5175/5176 |
 | 演示重置 | `demo-reset.sh` 清理运行时数据并重跑种子；临时 PG16 集群实测 1 秒内恢复，append-only 触发器在事务内临时关闭后恢复 | `scripts/demo-reset.sh`、`scripts/demo-reset.sql` |
 
-**W2 剩余**：测试环境发布、真机摄像头/MediaPipe、S3/S4a 视觉走查与种子 v2 扩容。
+**W2 剩余**：真机摄像头/MediaPipe、S3/S4a 视觉走查与种子 v2 扩容。
 
 ---
 
@@ -154,7 +155,7 @@
 | 周次 | 日期 | 目标 | 状态 |
 |---|---|---|---|
 | W1 | 12/21–12/27 | 工程底座 + Portal + S1 | **已完成**（真机摄像头待补测） |
-| W2 | 12/28–1/3 | S3 + S4a + 首发发布 | **进行中**（S3/S4a MVP 完成，待发布） |
+| W2 | 12/28–1/3 | S3 + S4a + 首发发布 | **进行中**（四端已发布测试环境；真机摄像头待补测） |
 | W3 | 1/4–1/10 | S2 + S5 + S6 + S4b | 未开始 |
 | W4 | 1/11–1/17 | 种子 v2、重置、多设备回归、彩排、预验收 | 未开始 |
 
