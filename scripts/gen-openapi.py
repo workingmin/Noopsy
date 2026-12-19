@@ -66,7 +66,8 @@ DATA_SCOPES = ["self", "class", "school", "district", "org", "tenant", "platform
 PUBLIC_META_PATHS = {"/meta/enums", "/meta/version"}
 AUTH_ENTRY_PATHS = {
     "/auth/sms-codes", "/auth/sessions", "/auth/class-code/sessions",
-    "/auth/wechat/sessions", "/auth/sso/sessions", "/auth/activations",
+    "/auth/demo-sessions", "/auth/wechat/sessions", "/auth/sso/sessions",
+    "/auth/activations",
 }
 
 IMPLEMENTED = {
@@ -76,6 +77,7 @@ IMPLEMENTED = {
     ("GET", "/api/v1/auth/session"),
     ("DELETE", "/api/v1/auth/session"),
     ("POST", "/api/v1/auth/dev-sessions"),
+    ("POST", "/api/v1/auth/demo-sessions"),
     ("POST", "/api/v1/auth/class-code/sessions"),
     ("GET", "/api/v1/student/me"),
     ("GET", "/api/v1/student/consents"),
@@ -107,6 +109,8 @@ IMPLEMENTED = {
     ("GET", "/api/v1/staff/cases/{id}"),
     ("POST", "/api/v1/staff/cases/{id}/transitions"),
     ("GET", "/api/v1/staff/dashboard/school"),
+    ("GET", "/api/v1/school/alerts"),
+    ("GET", "/api/v1/school/dashboard"),
     ("GET", "/healthz"),
     ("GET", "/readyz"),
 }
@@ -343,6 +347,28 @@ def build_components() -> dict[str, Any]:
                 "terminal": {"type": "string"},
                 "role": {"type": "string"},
                 "scope": {"type": "string"},
+            },
+        },
+        "DemoSessionRequest": {
+            "type": "object",
+            "description": "仅 DEMO_MODE 开启时可用，必须携带 X-Demo-Key。",
+            "required": ["persona"],
+            "properties": {
+                "persona": {"type": "string", "enum": ["s3-psy", "s3-head", "s4a-leader"]},
+            },
+        },
+        "DemoSessionResponse": {
+            "type": "object",
+            "required": ["persona", "expires_at", "terminal", "role", "scope", "display_name", "tenant_id"],
+            "properties": {
+                "persona": {"type": "string"},
+                "session_token": {"type": "string"},
+                "expires_at": {"type": "string", "format": "date-time"},
+                "terminal": {"type": "string"},
+                "role": {"type": "string"},
+                "scope": {"type": "string", "enum": DATA_SCOPES},
+                "display_name": {"type": "string"},
+                "tenant_id": {"type": "string", "format": "uuid"},
             },
         },
         "ClassCodeSessionRequest": {
@@ -610,7 +636,7 @@ def build_components() -> dict[str, Any]:
     }
 
     for name in [
-        "DevSessionResponse", "ClassCodeSessionResponse", "AnswerBatchResponse",
+        "DevSessionResponse", "DemoSessionResponse", "ClassCodeSessionResponse", "AnswerBatchResponse",
         "AssessmentSubmissionResponse", "HelpRequestResponse", "AlertReviewResponse",
         "CaseTransitionResponse", "OrderAcceptanceResponse", "SessionNoteResponse", "JobAccepted",
     ]:
@@ -732,6 +758,7 @@ def body_for(section: str, method: str, path: str) -> tuple[str, str, str, str] 
         return None
     contracts = {
         ("POST", "/auth/class-code/sessions"): ("ClassCodeSessionRequest", "200", "ClassCodeSessionResponse", "班级码零注册登录"),
+        ("POST", "/auth/demo-sessions"): ("DemoSessionRequest", "201", "DemoSessionResponse", "演示 persona 会话"),
         ("PATCH", "/student/assessment-sessions/{sessionId}/answers"): ("AnswerBatchRequest", "200", "AnswerBatchResponse", "批量保存答案"),
         ("POST", "/student/assessment-sessions/{sessionId}/submissions"): ("AssessmentSubmissionRequest", "202", "AssessmentSubmissionResponse", "提交作答并同步计分"),
         ("POST", "/student/ai/conversations/{id}/messages"): ("AIChatMessageRequest", "200", "", "发送消息，返回 SSE 流"),

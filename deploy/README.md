@@ -37,6 +37,8 @@ deploy/
 ```bash
 bash deploy/deploy.sh -i test --app all --all
 bash deploy/deploy.sh -i test --app s1 --frontend-only
+bash deploy/deploy.sh -i test --app s3 --frontend-only
+bash deploy/deploy.sh -i test --app s4a --frontend-only
 bash deploy/deploy.sh -i test --app all --all --dry-run
 bash deploy/admin.sh status
 bash deploy/admin.sh rollback s1
@@ -59,4 +61,6 @@ bash deploy/bootstrap.sh --with-caddy    # 建目录 + 装脚本 + 可选装 Cad
 - 只允许 `main` 分支、工作区干净时发布。
 - 脚本拒绝 `prod`，生产发布需单独审批。
 - 真实前端接入后，用 `FRONTEND_SRC_S1=apps/s1-student/dist` 这类变量指向构建目录。
+- W2 首发四端：`FRONTEND_SRC_PORTAL=apps/portal/dist`、`FRONTEND_SRC_S1=apps/s1-student/dist`、`FRONTEND_SRC_S3=apps/s3-staff/dist`、`FRONTEND_SRC_S4A=apps/s4a-school/dist`。
+- 演示 persona 登录需在 `conf/env` 设置 `DEMO_MODE=true` 与 `DEMO_KEY`；演示结束改回 `false`。
 - 当前 API 未实现，`--app all --all` 会跳过后端并给出提示。

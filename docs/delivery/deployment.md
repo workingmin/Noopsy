@@ -106,8 +106,18 @@ flowchart LR
 # 构建全部静态产物
 bash deploy/build-static.sh --app all
 
+# 构建真实前端并打包四端（W2 首发）
+pnpm build
+FRONTEND_SRC_PORTAL=apps/portal/dist \
+FRONTEND_SRC_S1=apps/s1-student/dist \
+FRONTEND_SRC_S3=apps/s3-staff/dist \
+FRONTEND_SRC_S4A=apps/s4a-school/dist \
+  bash deploy/build-static.sh --app all
+
 # 只发布一个端
 bash deploy/deploy.sh -i test --app s1 --frontend-only
+bash deploy/deploy.sh -i test --app s3 --frontend-only
+bash deploy/deploy.sh -i test --app s4a --frontend-only
 
 # 发布全部终端 + API（API 从 services/cmd/api 构建）
 bash deploy/deploy.sh -i test --app all --all

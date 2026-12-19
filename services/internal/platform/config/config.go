@@ -21,6 +21,8 @@ type API struct {
 	CookieDomain       string
 	CookieSecure       bool
 	DevSessions        bool
+	DemoMode           bool
+	DemoKey            string
 	MigrationsDir      string
 	AutoMigrate        bool
 	GatewayURL         string
@@ -80,6 +82,18 @@ func LoadAPI() (API, error) {
 		return API{}, fmt.Errorf("SESSION_SECRET must be at least 32 bytes when NOOPSY_ENV=%s", env)
 	}
 
+	demoMode := getbool("DEMO_MODE", env == "dev")
+	if env == "prod" {
+		demoMode = false
+	}
+	demoKey := getenv("DEMO_KEY", "")
+	if demoMode && demoKey == "" && env == "dev" {
+		demoKey = "dev-demo-key"
+	}
+	if demoMode && demoKey == "" {
+		return API{}, fmt.Errorf("DEMO_KEY is required when DEMO_MODE=true")
+	}
+
 	cfg := API{
 		Env:                env,
 		Addr:               getenv("API_ADDR", "127.0.0.1:"+getenv("API_PORT", "9200")),
@@ -89,6 +103,8 @@ func LoadAPI() (API, error) {
 		CookieDomain:       os.Getenv("SESSION_COOKIE_DOMAIN"),
 		CookieSecure:       getbool("SESSION_COOKIE_SECURE", env != "dev"),
 		DevSessions:        getbool("AUTH_DEV_SESSIONS", env == "dev"),
+		DemoMode:           demoMode,
+		DemoKey:            demoKey,
 		MigrationsDir:      os.Getenv("NOOPSY_MIGRATIONS_DIR"),
 		AutoMigrate:        getbool("DB_AUTO_MIGRATE", false),
 		GatewayURL:         os.Getenv("LLM_GATEWAY_URL"),

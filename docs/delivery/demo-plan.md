@@ -1,6 +1,6 @@
 # Noopsy 可演示测试版开发计划
 
-> 版本：v0.5（W1 完成，进入 W2）　|　日期：2026-12-19　|　状态：W1 完成 / W2 待启动
+> 版本：v0.6（W2 进行中）　|　日期：2026-12-19　|　状态：W1 完成 / W2 进行中（S3、S4a MVP 已落地）
 > 目标：把 `https://noopsy-dev.fornai.im/student/` 等 7 个静态原型路径，切换为可点击、可讲通、可重置的测试版本
 > 关联：`deployment.md`（发布）、`../engineering/project-structure.md`（目录与阶段）、`../engineering/backend-bootstrap.md`（已实现 API）、`../product/functional-spec.md`（功能边界）、`video-readiness.md`（视频闸门）
 
@@ -17,9 +17,9 @@
 
 ## 0. 当前状态与交接
 
-- **W1 已完成，W2 待启动**（2026-12-19）：工程底座、Portal、S1 主链路、摄像头授权链路、`GET /api/v1/student/consents`、Caddy 与 `deploy.sh` 调整已完成。
+- **W1 已完成，W2 进行中**（2026-12-19）：工程底座、Portal、S1 主链路、摄像头授权链路、`GET /api/v1/student/consents`、Caddy 与 `deploy.sh` 调整已完成；W2 已落演示 persona 会话、S3 教职工端与 S4a 校级端 MVP。
 - 执行状态、剩余任务、测试账号、运行命令、已知阻塞与 W2 接手顺序，统一维护在 `v1-development-plan.md`；本文件只保留范围、故事线、周计划与验收口径，避免两份文档口径漂移。
-- 当前发布阻塞：`deploy.sh` 只允许从 `main` 发布；W1 改动在 `feat/demo-v0`，需评审合并后再发布。
+- 当前发布阻塞：W1 已合入 `main`；W2 改动仍在 `feat/demo-v0`，需评审合并后再按 7.2 逐端发布。
 - 已知环境问题：测试环境后端仍是旧版本，`GET /student/assessment-sessions/{id}` 返回 500；S1 前端当前自动降级为兼容作答模式。
 
 ---
@@ -200,7 +200,14 @@ packages/api-client
 - 种子中的学校/班级名称与默认 preset 保持一致；页面与 fixture 不写死校名，统一从品牌配置读取，避免 API 返回值与展示值冲突。
 - 所有姓名、手机号、学籍号均为合成数据；手机号中间四位掩码；不出现身份证号。
 
-新增 `scripts/demo-reset.sh`：重跑种子、清理演示会话、可选清空演示产生的作答与审计；目标 60 秒内完成，供演示前使用。
+新增 `scripts/demo-reset.sh`：先清理演示租户的作答、预警、个案、订单、会话等运行时数据，再重跑 `seed-dev.sql`；目标 60 秒内完成，供演示前使用。默认保留业务审计，`--clear-audit` 可同时清空 `auth.demo_session` 审计，`--no-seed` 只清理不回填。
+
+```bash
+DATABASE_URL=postgresql://... scripts/demo-reset.sh
+DATABASE_URL=postgresql://... scripts/demo-reset.sh --clear-audit
+```
+
+演示租户默认 `22222222-2222-4222-8222-222222222222`，可用 `DEMO_TENANT_ID` 覆盖。脚本只清理该租户内的运行时数据，不触碰其他租户。
 
 ### 4.5 视频与 AI 的演示边界
 

@@ -263,6 +263,80 @@ paths:
       - s5
       - s6
       x-tap-status: implemented
+  /api/v1/auth/demo-sessions:
+    post:
+      tags:
+      - meta
+      summary: 演示环境固定 persona 会话（需 `X-Demo-Key`）
+      operationId: postAuthDemoSessions
+      security: []
+      responses:
+        '201':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DemoSessionResponseEnvelope'
+        '400':
+          description: 请求格式错误（BAD_REQUEST）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: 资源不存在或无权可见（NOT_FOUND）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '409':
+          description: 版本冲突或状态不允许（CONFLICT_VERSION）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '413':
+          description: 请求体超出限制（PAYLOAD_TOO_LARGE）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: 字段校验失败（VALIDATION_FAILED）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorEnvelope'
+        '429':
+          description: 触发限流（RATE_LIMITED）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: 服务内部错误（INTERNAL）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      requestBody:
+        required: true
+        description: 演示 persona 会话
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DemoSessionRequest'
+      x-tap-function: F8-01
+      x-tap-data-scope: public
+      x-tap-aud:
+      - s1
+      - s2
+      - s3
+      - s4a
+      - s4b
+      - s5
+      - s6
+      x-tap-status: implemented
   /api/v1/auth/wechat/sessions:
     post:
       tags:
@@ -12314,7 +12388,85 @@ paths:
       x-tap-data-scope: school
       x-tap-aud:
       - s4a
-      x-tap-status: planned
+      x-tap-status: implemented
+  /api/v1/school/alerts:
+    get:
+      tags:
+      - s4a-school
+      summary: 待复核预警列表（校级聚合）
+      operationId: getSchoolAlerts
+      security:
+      - s4aSession: []
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+        '400':
+          description: 请求格式错误（BAD_REQUEST）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: 未登录或会话失效（UNAUTHENTICATED）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: 无功能权限或超出数据范围（FORBIDDEN）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: 资源不存在或无权可见（NOT_FOUND）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '409':
+          description: 版本冲突或状态不允许（CONFLICT_VERSION）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '413':
+          description: 请求体超出限制（PAYLOAD_TOO_LARGE）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: 字段校验失败（VALIDATION_FAILED）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorEnvelope'
+        '429':
+          description: 触发限流（RATE_LIMITED）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: 服务内部错误（INTERNAL）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      parameters:
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      x-tap-function: F2-02、F7-02
+      x-tap-data-scope: school
+      x-tap-aud:
+      - s4a
+      x-tap-status: implemented
   /api/v1/school/submissions:
     get:
       tags:
@@ -22339,6 +22491,55 @@ components:
           type: string
         scope:
           type: string
+    DemoSessionRequest:
+      type: object
+      description: 仅 DEMO_MODE 开启时可用，必须携带 X-Demo-Key。
+      required:
+      - persona
+      properties:
+        persona:
+          type: string
+          enum:
+          - s3-psy
+          - s3-head
+          - s4a-leader
+    DemoSessionResponse:
+      type: object
+      required:
+      - persona
+      - expires_at
+      - terminal
+      - role
+      - scope
+      - display_name
+      - tenant_id
+      properties:
+        persona:
+          type: string
+        session_token:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        terminal:
+          type: string
+        role:
+          type: string
+        scope:
+          type: string
+          enum:
+          - self
+          - class
+          - school
+          - district
+          - org
+          - tenant
+          - platform
+        display_name:
+          type: string
+        tenant_id:
+          type: string
+          format: uuid
     ClassCodeSessionRequest:
       type: object
       required:
@@ -22898,6 +23099,15 @@ components:
         properties:
           data:
             $ref: '#/components/schemas/DevSessionResponse'
+        required:
+        - data
+    DemoSessionResponseEnvelope:
+      allOf:
+      - $ref: '#/components/schemas/Envelope'
+      - type: object
+        properties:
+          data:
+            $ref: '#/components/schemas/DemoSessionResponse'
         required:
         - data
     ClassCodeSessionResponseEnvelope:

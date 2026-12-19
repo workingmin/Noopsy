@@ -40,6 +40,7 @@ func New(d Deps) http.Handler {
 	mux.HandleFunc("GET /api/v1/meta/version", d.metaVersion)
 	mux.HandleFunc("GET /api/v1/meta/enums", d.metaEnums)
 	mux.HandleFunc("POST /api/v1/auth/dev-sessions", d.devSession)
+	mux.HandleFunc("POST /api/v1/auth/demo-sessions", d.demoSession)
 	mux.HandleFunc("POST /api/v1/auth/class-code/sessions", d.classCodeSession)
 
 	mux.Handle("GET /api/v1/auth/session", authn.RequireSession(http.HandlerFunc(d.sessionInfo)))
@@ -127,6 +128,13 @@ func New(d Deps) http.Handler {
 	))
 	mux.Handle("GET /api/v1/staff/video-clips/{clipId}/playback", authn.RequireSession(
 		authz.RequireAny("video.read.staff")(http.HandlerFunc(d.staffVideoClipPlayback)),
+	))
+
+	mux.Handle("GET /api/v1/school/alerts", authn.RequireSession(
+		authz.RequireAny("alert.read.school")(http.HandlerFunc(d.staffAlertList)),
+	))
+	mux.Handle("GET /api/v1/school/dashboard", authn.RequireSession(
+		authz.RequireAny("school.dashboard.read")(http.HandlerFunc(d.staffDashboardSchool)),
 	))
 	mux.Handle("GET /api/v1/counselor/video-clips/{clipId}/playback", authn.RequireSession(
 		authz.RequireAny("video.read.case")(http.HandlerFunc(d.counselorVideoClipPlayback)),
