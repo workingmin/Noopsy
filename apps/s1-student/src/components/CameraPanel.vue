@@ -56,17 +56,30 @@ onBeforeUnmount(() => {
   void closeVideoSession();
 });
 
-async function ensureVideoSession() {
+async function resolveConsent(): Promise<string | null> {
   try {
     const { items } = await api.listStudentConsents({ consentType: "video_capture", activeOnly: true });
-    const consent = items[0];
-    if (!consent) {
+    if (!items[0]) {
       note.value = "未找到有效的视频采集授权，本次仅本地预览";
-      return;
+      return null;
     }
+    return items[0].id;
+  } catch (error) {
+    const code = error instanceof ApiError ? error.code : "";
+    if (code === "VIDEO_CONSENT_MISSING") {
+      note.value = "采集授权未生效，本次仅本地预览";
+    } else {
+      note.value = "授权服务未连接，本次仅本地预览";
+    }
+    return null;
+  }
+}
+
+async function createVideoSession(consentId: string) {
+  try {
     const created = await api.createVideoSession({
       capture_mode: "on_device",
-      consent_id: consent.id,
+      consent_id: consentId,
       client: {
         platform: "web",
         app_version: "demo-w1",
@@ -100,10 +113,10 @@ async function closeVideoSession() {
 
 async function start() {
   if (state.value === "requesting") return;
-  const preparing = videoSessionId.value ? Promise.resolve() : ensureVideoSession();
+  const consentId = videoSessionId.value ? null : await resolveConsent();
   await session?.start();
-  await preparing;
-  if (state.value !== "active") await closeVideoSession();
+  if (state.value !== "active") return;
+  if (consentId) await createVideoSession(consentId);
 }
 
 function pause() {

@@ -46,7 +46,7 @@ func (s *Service) List(ctx context.Context, tenantID, studentID, consentType str
 			       (status = 'signed' AND (expires_at IS NULL OR expires_at > now())) AS active
 			FROM app.student_consent
 			WHERE tenant_id = $1 AND student_id = $2
-			  AND ($3 = '' OR consent_type = $3::app.consent_type)
+			  AND ($3 = '' OR consent_type::text = $3)
 			  AND (NOT $4 OR (status = 'signed' AND (expires_at IS NULL OR expires_at > now())))
 			ORDER BY consent_type, granted_at DESC NULLS LAST`, tenantID, studentID, consentType, activeOnly)
 		if err != nil {
