@@ -213,7 +213,7 @@ packages/api-client
 - Caddy 只对 `/student/*` 覆盖 `Permissions-Policy: camera=(self), microphone=(self), geolocation=()`；其余终端继续保持 `camera=(), microphone=()`。使用 `header >Permissions-Policy` / `header >Content-Security-Policy` 的覆盖语法，避免与站点级 header 叠加成两个值。
 - 为 WASM 与 Worker 调整该路径 CSP：`script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'`、`worker-src 'self' blob:`；不放开第三方域名。
 - 不使用 `MediaRecorder`，不生成 Blob 上传；验收时用浏览器 Network 面板确认没有视频/音频请求。
-- 授权数据是硬依赖：`POST /student/ai/video-sessions` 开启摄像头必须传有效 `consent_id`，但当前 `/student/me` 不返回授权列表。W1 补 `GET /api/v1/student/consents`（至少返回有效的 `video_capture` 授权），或演示期由 `demo-config.json` 注入固定合成授权 ID；优先补真实接口，避免演示专用硬编码。
+- 授权数据是硬依赖：`POST /student/ai/video-sessions` 开启摄像头必须传有效 `consent_id`，但当前 `/student/me` 不返回授权列表。W1 已补 `GET /api/v1/student/consents`（支持 `consent_type`、`active_only`）；`CameraPanel` 启动时先取有效 `video_capture` 授权再建会话，取不到授权时降级为本地预览。
 - `/student/me` 当前 `class_name` 为 `null`；S1 班级展示由 branding 配置或测评任务数据补齐，真实资料接口后续完善。
 
 **合规边界**
@@ -322,6 +322,12 @@ packages/api-client
 5. 摄像头 spike：`getUserMedia`、本地预览、MediaPipe 模型加载、授权拒绝/撤回/降级、目标设备帧率与发热。
 6. 补 `GET /api/v1/student/consents`（至少 `video_capture`），同步 OpenAPI 与测试；演示期可用固定合成授权兜底。
 7. 打通 S1 班级码登录 → 任务 → 作答/断点续答 → 提交 → 结果 → 求助。
+
+**W1 实施注记（12/19）**
+
+- 已完成：Portal/S1 脚手架、branding preset、`DemoBadge`、`demoInventory` 与 `?debug=data-source=1`、班级码登录、测评作答/提交/结果、求助页、摄像头本地预览与授权会话链路、`GET /api/v1/student/consents`（含 OpenAPI 与路由测试）、Caddy `/student/*` 摄像头策略、`deploy.sh` 页面标记。
+- 已验证：周可欣账号 8 题保存（PATCH 200）→ 提交（202）→ 结果（200）；摄像头以模拟媒体流验证预览、暂停、关闭与授权接口 404 时降级为本地预览。
+- 待完成：MediaPipe 人脸模型加载与目标设备性能实测（并入 W2 端侧特征）；W1 改动提交与 main 分支发布。
 
 **W2 详细任务**
 
