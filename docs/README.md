@@ -17,6 +17,9 @@
 | 13 | [delivery/video-readiness.md](./delivery/video-readiness.md) | 视频能力 P0 上线就绪评审（含设备矩阵、PIPIA/DPIA 模板、闸门台账、灰度与回滚） | v0.2 |
 | 14 | [delivery/demo-plan.md](./delivery/demo-plan.md) | 可演示测试版开发计划（范围、故事线、端侧摄像头、排期、验收） | v0.5 |
 | 15 | [delivery/v1-development-plan.md](./delivery/v1-development-plan.md) | v1 演示版开发计划与交接入口（W1 基线、剩余任务、里程碑、运行验证、W2 接手顺序） | v0.2 |
+| 16 | [delivery/ai-acceptance-plan.md](./delivery/ai-acceptance-plan.md) | AI 大模型接入验收计划与厂商选型（能力键验收、G0–G6 闸门、指标与测试集、厂商对比、商务清单、代码差距） | v0.1 |
+| 17 | [engineering/l1-gateway-protocols.md](./engineering/l1-gateway-protocols.md) | L1 模型网关 ASR/TTS/Realtime 协议抽象（北向接口、南向适配、路由熔断、计量配额、实时事件与并行转写） | v0.1 |
+| 18 | [delivery/ai-vendor-rfi.md](./delivery/ai-vendor-rfi.md) | AI 厂商 RFI 应答表（公司信息、合规、技术、商务共 52 项，P0/P1/P2 分级与评分口径） | v0.1 |
 
 **视频评审附件（随 13 维护）**
 
@@ -27,13 +30,19 @@
 | [delivery/video-readiness/device-matrix.csv](./delivery/video-readiness/device-matrix.csv) | 机型矩阵实测数据填写表 |
 | [delivery/video-readiness/biometric-compliance-review.md](./delivery/video-readiness/biometric-compliance-review.md) | PIPIA/DPIA 清单、风险登记、同意文本草案与签字页 |
 
+**AI 选型附件（随 18 维护）**
+
+| 文件 | 内容 |
+|---|---|
+| [delivery/ai-vendor-rfi.csv](./delivery/ai-vendor-rfi.csv) | RFI 可填写版（11 列含答复、证据、答复人与日期，可直接发供应商） |
+
 ## 目录结构
 
 | 目录 | 内容 |
 |---|---|
 | `product/` | 竞品分析、用户分类、接入方式、功能需求 |
-| `engineering/` | 系统架构、接口、数据库、项目目录规划 |
-| `delivery/` | 部署、发布、演示计划与环境说明 |
+| `engineering/` | 系统架构、接口、数据库、模型网关协议、项目目录规划 |
+| `delivery/` | 部署、发布、演示与验收计划、厂商 RFI、环境说明 |
 | `prototypes/` | 7 个终端高保真 HTML 原型 |
 
 ## 项目范围
