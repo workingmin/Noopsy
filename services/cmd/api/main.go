@@ -21,6 +21,7 @@ import (
 	"github.com/workingmin/noopsy/services/internal/platform/logx"
 	"github.com/workingmin/noopsy/services/internal/platform/migrate"
 	"github.com/workingmin/noopsy/services/internal/platform/store"
+	"github.com/workingmin/noopsy/services/internal/storage"
 )
 
 var buildCommit = "dev"
@@ -92,6 +93,31 @@ func run() error {
 		log.Warn("migrations_not_loaded", "error", migrationsErr)
 	}
 
+	var uploadSigner storage.Signer
+	var playbackSigner storage.Getter
+	if cfg.ObjectUploadBase != "" || cfg.ObjectSigningKey != "" {
+		signer, signerErr := storage.NewHMACSigner(cfg.ObjectUploadBase, cfg.ObjectSigningKey)
+		if signerErr != nil {
+			if cfg.Env == "prod" {
+				return fmt.Errorf("object storage: %w", signerErr)
+			}
+			log.Warn("object_storage_unconfigured", "error", signerErr)
+		} else {
+			uploadSigner = signer
+		}
+	}
+	if cfg.ObjectPlaybackBase != "" && cfg.ObjectSigningKey != "" {
+		signer, signerErr := storage.NewHMACSigner(cfg.ObjectPlaybackBase, cfg.ObjectSigningKey)
+		if signerErr != nil {
+			if cfg.Env == "prod" {
+				return fmt.Errorf("object storage playback: %w", signerErr)
+			}
+			log.Warn("object_storage_playback_unconfigured", "error", signerErr)
+		} else {
+			playbackSigner = signer
+		}
+	}
+
 	handler := api.New(api.Deps{
 		Config:        cfg,
 		Log:           log,
@@ -100,6 +126,8 @@ func run() error {
 		Store:         st,
 		Migrations:    migrations,
 		MigrationsErr: migrationsErr,
+		Storage:       uploadSigner,
+		Playback:      playbackSigner,
 		Started:       time.Now(),
 	})
 

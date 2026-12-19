@@ -78,6 +78,7 @@ IMPLEMENTED = {
     ("POST", "/api/v1/auth/dev-sessions"),
     ("POST", "/api/v1/auth/class-code/sessions"),
     ("GET", "/api/v1/student/me"),
+    ("GET", "/api/v1/student/consents"),
     ("GET", "/api/v1/student/assessment-tasks"),
     ("GET", "/api/v1/student/assessment-tasks/{taskId}"),
     ("POST", "/api/v1/student/assessment-tasks/{taskId}/sessions"),
@@ -85,6 +86,20 @@ IMPLEMENTED = {
     ("PATCH", "/api/v1/student/assessment-sessions/{sessionId}/answers"),
     ("POST", "/api/v1/student/assessment-sessions/{sessionId}/submissions"),
     ("GET", "/api/v1/student/assessment-sessions/{sessionId}/result"),
+    ("GET", "/api/v1/student/ai/video-sessions"),
+    ("POST", "/api/v1/student/ai/video-sessions"),
+    ("GET", "/api/v1/student/ai/video-sessions/{id}"),
+    ("POST", "/api/v1/student/ai/video-sessions/{id}/signals"),
+    ("POST", "/api/v1/student/ai/video-sessions/{id}/closures"),
+    ("GET", "/api/v1/student/ai/video-sessions/{id}/summary"),
+    ("POST", "/api/v1/student/ai/video-sessions/{id}/clips"),
+    ("POST", "/api/v1/student/ai/video-sessions/{id}/clips/{clipId}/completion"),
+    ("GET", "/api/v1/staff/students/{studentId}/video-sessions"),
+    ("GET", "/api/v1/staff/video-sessions/{id}/signals"),
+    ("GET", "/api/v1/counselor/video-sessions/{id}/signals"),
+    ("GET", "/api/v1/staff/video-clips/{clipId}/playback"),
+    ("GET", "/api/v1/counselor/video-clips/{clipId}/playback"),
+    ("POST", "/callbacks/v1/object-storage/video-clips"),
     ("GET", "/api/v1/staff/alerts"),
     ("GET", "/api/v1/staff/alerts/{id}"),
     ("POST", "/api/v1/staff/alerts/{id}/reviews"),
@@ -94,6 +109,31 @@ IMPLEMENTED = {
     ("GET", "/api/v1/staff/dashboard/school"),
     ("GET", "/healthz"),
     ("GET", "/readyz"),
+}
+
+EXTRA_QUERY_PARAMETERS = {
+    ("GET", "/api/v1/student/consents"): [
+        {
+            "name": "consent_type",
+            "in": "query",
+            "required": False,
+            "description": "按授权类型过滤",
+            "schema": {
+                "type": "string",
+                "enum": [
+                    "assessment", "ai_dialog", "counseling",
+                    "data_export", "video_capture", "video_recording",
+                ],
+            },
+        },
+        {
+            "name": "active_only",
+            "in": "query",
+            "required": False,
+            "description": "仅返回当前有效的授权",
+            "schema": {"type": "boolean"},
+        },
+    ],
 }
 
 PARAM_DESCRIPTIONS = {
@@ -106,6 +146,8 @@ PARAM_DESCRIPTIONS = {
     "studentId": "学生 ID",
     "reportId": "报告 ID",
     "contentId": "内容 ID",
+    "assetId": "内容资产 ID",
+    "instrumentId": "量表 ID",
     "consentId": "授权记录 ID",
     "programId": "练习包 ID",
     "courseId": "课程 ID",
@@ -668,11 +710,17 @@ def list_like(summary: str) -> bool:
 
 
 def needs_access_reason(path: str, method: str) -> bool:
-    prefixes = ("/staff/students", "/staff/cases", "/counselor/sessions", "/district/events", "/ops/audit-logs")
+    prefixes = (
+        "/staff/students", "/staff/cases", "/staff/video-sessions",
+        "/counselor/sessions", "/counselor/video-sessions",
+        "/district/events", "/ops/audit-logs", "/ops/session-clips",
+    )
     return path.startswith(prefixes)
 
 
 def needs_approval(path: str, method: str) -> bool:
+    if path.startswith("/ops/session-clips/"):
+        return True
     if path.startswith("/counselor/sessions/"):
         return True
     return method == "GET" and "/exports/" in path
@@ -737,7 +785,7 @@ def build_document() -> dict[str, Any]:
             aud = SECTION_AUD.get(section, [])
             security = [{f"{code}Session": []} for code in aud] + [{"bearerAuth": []}]
 
-        parameters: list[dict[str, Any]] = []
+        parameters: list[dict[str, Any]] = list(EXTRA_QUERY_PARAMETERS.get((method, full_path), []))
         for name in re.findall(r"\{([^}]+)\}", rel_path):
             parameters.append({
                 "name": name,

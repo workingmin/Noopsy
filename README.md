@@ -5,8 +5,9 @@
 ## 当前状态
 
 - 需求、架构、接口、数据库与 7 个终端高保真原型已完成。
+- 虚拟人视频咨询与端侧视频特征分析（F3-10/F3-11）已提升为 P0，真实学生灰度前须通过机型兼容与未成年人生物特征合规双闸门，见 `docs/delivery/video-readiness.md`。
 - 后端 P2 纵向切片已落地：班级码登录 → 测评作答 → 同步计分 → 预警 → 复核 → 个案 → 校级看板，见 `docs/engineering/backend-bootstrap.md`。
-- OpenAPI 契约已生成：`contracts/openapi/tap.v1.yaml`，210 条路径、238 个操作，其中 24 个已实现。
+- OpenAPI 契约已生成：`contracts/openapi/tap.v1.yaml`，240 条路径、271 个操作，其中 38 个已实现。
 - 各终端代码尚未落地，目录规划见 `docs/engineering/project-structure.md`。
 - 测试环境规划：`https://noopsy-dev.fornai.im`，按路径区分终端。
 

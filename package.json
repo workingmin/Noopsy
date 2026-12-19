@@ -1,0 +1,17 @@
+{
+  "name": "noopsy",
+  "private": true,
+  "packageManager": "pnpm@11.7.0",
+  "scripts": {
+    "dev:portal": "pnpm --filter @noopsy/portal dev",
+    "dev:s1": "pnpm --filter @noopsy/s1-student dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "clean": "pnpm -r clean"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "vue-tsc": "^2.2.0"
+  }
+}

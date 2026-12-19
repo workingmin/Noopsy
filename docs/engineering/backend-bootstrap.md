@@ -2,7 +2,7 @@
 
 > 版本：v0.2　|　日期：2026-12-18
 > 范围：P2 纵向切片——在 P1 骨架上跑通「班级码登录 → 测评作答 → 同步计分 → 预警 → 复核 → 个案 → 校级看板」
-> 配套：`project-structure.md`（目录规划）、`api-spec.md`（接口语义）、`database-design.md`（库表）、`../../migrations/0001_init.sql`、`../../migrations/0002_class_code_lookup.sql`
+> 配套：`project-structure.md`（目录规划）、`api-spec.md`（接口语义）、`database-design.md`（库表）、`../../migrations/0001_init.sql`、`../../migrations/0002_class_code_lookup.sql`、`../../migrations/0003_v1_requirement_additions.sql`、`../../migrations/0004_video_consultation.sql`
 
 ---
 
@@ -18,13 +18,13 @@
 | 迁移执行 | 版本表、校验和、咨询锁、漂移检测 | `services/internal/platform/migrate` | 空库可迁移，重复执行无副作用 |
 | 会话鉴权 | HS256 令牌、7 终端 Cookie、`aud` 隔离、角色权限 | `services/internal/platform/authn`、`authz` | 跨端令牌返回 403 |
 | L1 模型网关 | 渠道注册、密钥隔离、OpenAI 兼容反代、SSE 透传 | `services/cmd/ai-gateway` | 渠道密钥不出网关 |
-| 契约 | OpenAPI 3.1，210 条路径、238 个操作 | `contracts/openapi/tap.v1.yaml` | Redocly lint 0 告警 |
+| 契约 | OpenAPI 3.1，240 条路径、271 个操作 | `contracts/openapi/tap.v1.yaml` | 生成器与漂移校验通过；Redocly 在有网 CI 执行 |
 | Worker | 超时预警与 outbox 积压轮询，不写业务表 | `services/cmd/worker` | `-once` 可执行 |
 
 **已验证**
 
 - `go vet ./...`、`go test -race ./...` 全部通过。
-- 临时 PostgreSQL 16 集群执行 `0001`、`0002` 迁移：`app` 模式 105 张表（含分区）、16 个系统角色、58 项权限；`/readyz` 返回 200。
+- 临时 PostgreSQL 16 集群执行 `0001`–`0004` 迁移：`app` 模式 108 张表（含分区）、16 个系统角色、58 项权限；`/readyz` 返回 200。
 - `scripts/seed-dev.sh` 写入区县、学校、班级、心理老师、3 名学生、8 题量表和进行中的测评任务。
 - `scripts/smoke-p2.py` 跑通班级码登录 → 作答 → 提交红色预警 → S3 复核 → 个案三级流转 → 校级看板。
 - 班级范围缺少 `org_ids` 时返回 403；`If-Match` 缺失返回 422，版本过期返回 409 `CONFLICT_VERSION`。
@@ -59,6 +59,16 @@
 | `PATCH /api/v1/student/assessment-sessions/{sessionId}/answers` | S1 | 按 `item_id` 幂等覆盖答案 |
 | `POST /api/v1/student/assessment-sessions/{sessionId}/submissions` | S1 + 幂等键 | 同步计分、更新画像并触发预警 |
 | `GET /api/v1/student/assessment-sessions/{sessionId}/result` | S1 | 分数、维度、等级、效度与预警 |
+| `GET /api/v1/student/ai/video-sessions` | S1 + `ai.use` | 视频咨询会话列表，游标分页 |
+| `POST /api/v1/student/ai/video-sessions` | S1 + `ai.use` | 创建端侧渲染的视频会话并校验采集授权 |
+| `GET /api/v1/student/ai/video-sessions/{id}` | S1 + `ai.use` | 会话状态、采集模式、质量与摘要状态 |
+| `POST /api/v1/student/ai/video-sessions/{id}/signals` | S1 + `ai.use` | 批量上报白名单端侧派生特征 |
+| `POST /api/v1/student/ai/video-sessions/{id}/closures` | S1 + `ai.use` | 结束会话并标记摘要就绪 |
+| `GET /api/v1/student/ai/video-sessions/{id}/summary` | S1 + `ai.use` | 非诊断性多模态会话摘要 |
+| `POST /api/v1/student/ai/video-sessions/{id}/clips` | S1 + `ai.use` | 独立录制授权下签发片段上传地址与留存期限 |
+| `GET /api/v1/staff/students/{studentId}/video-sessions` | S3 + `video.read.staff` | 班级/学校范围内的学生会话列表，需 `X-Access-Reason` |
+| `GET /api/v1/staff/video-sessions/{id}/signals` | S3 + `video.read.staff` | 聚合信号、质量与摘要，写强审计 |
+| `GET /api/v1/counselor/video-sessions/{id}/signals` | S5 + `video.read.case` | 个案授权范围内的信号摘要，写强审计 |
 | `GET /api/v1/staff/alerts` | S3 + 预警读权限 | 游标分页的预警队列 |
 | `GET /api/v1/staff/alerts/{id}` | S3 + 预警读权限 | 命中依据、时间线与关联个案，带 `ETag` |
 | `POST /api/v1/staff/alerts/{id}/reviews` | S3 + `alert.review` | 排除/确认/升级，确认时创建个案 |
@@ -67,7 +77,7 @@
 | `POST /api/v1/staff/cases/{id}/transitions` | S3 + `case.manage` | 个案状态流转与审计 |
 | `GET /api/v1/staff/dashboard/school` | S3 + 看板权限 | 校级/班级完成率、风险与预警聚合 |
 
-`x-tap-status: implemented` 标记以上 24 个操作；其余 214 个操作在契约中为 `planned`，按 S2/S4/S5/S6 后续切片推进。
+`x-tap-status: implemented` 标记以上 38 个操作；其余 233 个操作在契约中为 `planned`，按 S2/S4/S5/S6 后续切片推进。
 
 ---
 

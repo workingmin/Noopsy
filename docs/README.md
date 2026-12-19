@@ -14,6 +14,18 @@
 | 10 | [engineering/database-design.md](./engineering/database-design.md) | 数据库设计（分域模型、表字典、RLS、分区、留存） | v1.1 |
 | 11 | [engineering/project-structure.md](./engineering/project-structure.md) | 项目目录架构（终端、服务、共享包、测试与落地顺序） | v0.1 |
 | 12 | [engineering/backend-bootstrap.md](./engineering/backend-bootstrap.md) | 后端骨架与本地运行（P2：三进程、迁移、鉴权、L1 网关、测评-预警-个案切片） | v0.2 |
+| 13 | [delivery/video-readiness.md](./delivery/video-readiness.md) | 视频能力 P0 上线就绪评审（含设备矩阵、PIPIA/DPIA 模板、闸门台账、灰度与回滚） | v0.2 |
+| 14 | [delivery/demo-plan.md](./delivery/demo-plan.md) | 可演示测试版开发计划（范围、故事线、端侧摄像头、排期、验收） | v0.4 |
+| 15 | [delivery/v1-development-plan.md](./delivery/v1-development-plan.md) | 当前版本开发计划与交接清单（已完成基线、剩余任务、里程碑、验证口径） | v0.1 |
+
+**视频评审附件（随 13 维护）**
+
+| 文件 | 内容 |
+|---|---|
+| [delivery/video-readiness/gate-tracker.md](./delivery/video-readiness/gate-tracker.md) | Gate A/B 任务、责任人、证据与签字台账 |
+| [delivery/video-readiness/device-compatibility-plan.md](./delivery/video-readiness/device-compatibility-plan.md) | 机型抽样、测试用例、通过标准与报告模板 |
+| [delivery/video-readiness/device-matrix.csv](./delivery/video-readiness/device-matrix.csv) | 机型矩阵实测数据填写表 |
+| [delivery/video-readiness/biometric-compliance-review.md](./delivery/video-readiness/biometric-compliance-review.md) | PIPIA/DPIA 清单、风险登记、同意文本草案与签字页 |
 
 ## 目录结构
 
@@ -21,7 +33,7 @@
 |---|---|
 | `product/` | 竞品分析、用户分类、接入方式、功能需求 |
 | `engineering/` | 系统架构、接口、数据库、项目目录规划 |
-| `delivery/` | 部署、发布与环境说明 |
+| `delivery/` | 部署、发布、演示计划与环境说明 |
 | `prototypes/` | 7 个终端高保真 HTML 原型 |
 
 ## 项目范围

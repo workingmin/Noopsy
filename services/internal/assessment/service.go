@@ -160,7 +160,6 @@ func (s *Service) GetSession(ctx context.Context, tenantID, studentID, sessionID
 	}
 	var out SessionDetail
 	err := s.store.WithTenant(ctx, tenantID, "self", func(tx pgx.Tx) error {
-		var instrumentID string
 		err := tx.QueryRow(ctx, `
 			SELECT s.id::text, s.task_id::text, t.title, s.status::text, s.started_at, s.submitted_at,
 			       s.duration_seconds, i.id::text, i.code, i.name, i.version, i.item_count
@@ -171,7 +170,7 @@ func (s *Service) GetSession(ctx context.Context, tenantID, studentID, sessionID
 			tenantID, sessionID, studentID).
 			Scan(&out.ID, &out.TaskID, &out.TaskTitle, &out.Status, &out.StartedAt, &out.SubmittedAt,
 				&out.DurationSeconds, &out.Instrument.ID, &out.Instrument.Code, &out.Instrument.Name,
-				&out.Instrument.Version, &out.Instrument.ItemCount, &instrumentID)
+				&out.Instrument.Version, &out.Instrument.ItemCount)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return apperr.NotFound("作答会话不存在")
 		}

@@ -12,6 +12,7 @@ import (
 	"github.com/workingmin/noopsy/services/internal/platform/httpx"
 	"github.com/workingmin/noopsy/services/internal/platform/migrate"
 	"github.com/workingmin/noopsy/services/internal/platform/store"
+	"github.com/workingmin/noopsy/services/internal/storage"
 )
 
 // Deps are the runtime dependencies of the API router.
@@ -23,6 +24,8 @@ type Deps struct {
 	Store         *store.Store
 	Migrations    []migrate.Migration
 	MigrationsErr error
+	Storage       storage.Signer
+	Playback      storage.Getter
 	Started       time.Time
 }
 
@@ -44,6 +47,7 @@ func New(d Deps) http.Handler {
 	mux.Handle("GET /api/v1/meta/permissions", authn.RequireSession(http.HandlerFunc(d.permissions)))
 
 	mux.Handle("GET /api/v1/student/me", authn.RequireSession(http.HandlerFunc(d.studentMe)))
+	mux.Handle("GET /api/v1/student/consents", authn.RequireSession(http.HandlerFunc(d.studentConsents)))
 	mux.Handle("GET /api/v1/student/assessment-tasks", authn.RequireSession(
 		authz.RequireAny("assessment.take")(http.HandlerFunc(d.studentAssessmentTasks)),
 	))
@@ -65,6 +69,31 @@ func New(d Deps) http.Handler {
 	mux.Handle("GET /api/v1/student/assessment-sessions/{sessionId}/result", authn.RequireSession(
 		authz.RequireAny("assessment.take", "report.read.self")(http.HandlerFunc(d.studentAssessmentResult)),
 	))
+	mux.Handle("GET /api/v1/student/ai/video-sessions", authn.RequireSession(
+		authz.RequireAny("ai.use")(http.HandlerFunc(d.studentVideoSessions)),
+	))
+	mux.Handle("POST /api/v1/student/ai/video-sessions", authn.RequireSession(
+		authz.RequireAny("ai.use")(http.HandlerFunc(d.studentCreateVideoSession)),
+	))
+	mux.Handle("GET /api/v1/student/ai/video-sessions/{id}", authn.RequireSession(
+		authz.RequireAny("ai.use")(http.HandlerFunc(d.studentVideoSession)),
+	))
+	mux.Handle("POST /api/v1/student/ai/video-sessions/{id}/signals", authn.RequireSession(
+		authz.RequireAny("ai.use")(http.HandlerFunc(d.studentVideoSignals)),
+	))
+	mux.Handle("POST /api/v1/student/ai/video-sessions/{id}/closures", authn.RequireSession(
+		authz.RequireAny("ai.use")(http.HandlerFunc(d.studentVideoSessionClosure)),
+	))
+	mux.Handle("GET /api/v1/student/ai/video-sessions/{id}/summary", authn.RequireSession(
+		authz.RequireAny("ai.use")(http.HandlerFunc(d.studentVideoSessionSummary)),
+	))
+	mux.Handle("POST /api/v1/student/ai/video-sessions/{id}/clips", authn.RequireSession(
+		authz.RequireAny("ai.use")(http.HandlerFunc(d.studentCreateVideoClip)),
+	))
+	mux.Handle("POST /api/v1/student/ai/video-sessions/{id}/clips/{clipId}/completion", authn.RequireSession(
+		authz.RequireAny("ai.use")(http.HandlerFunc(d.studentCompleteVideoClip)),
+	))
+	mux.HandleFunc("POST /callbacks/v1/object-storage/video-clips", d.storageVideoClipCallback)
 
 	mux.Handle("GET /api/v1/staff/alerts", authn.RequireSession(
 		authz.RequireAny("alert.read.school", "alert.read.class")(http.HandlerFunc(d.staffAlertList)),
@@ -86,6 +115,21 @@ func New(d Deps) http.Handler {
 	))
 	mux.Handle("GET /api/v1/staff/dashboard/school", authn.RequireSession(
 		authz.RequireAny("school.dashboard.read", "class.dashboard.read", "assessment.manage", "alert.read.school")(http.HandlerFunc(d.staffDashboardSchool)),
+	))
+	mux.Handle("GET /api/v1/staff/students/{studentId}/video-sessions", authn.RequireSession(
+		authz.RequireAny("video.read.staff")(http.HandlerFunc(d.staffStudentVideoSessions)),
+	))
+	mux.Handle("GET /api/v1/staff/video-sessions/{id}/signals", authn.RequireSession(
+		authz.RequireAny("video.read.staff")(http.HandlerFunc(d.staffVideoSignals)),
+	))
+	mux.Handle("GET /api/v1/counselor/video-sessions/{id}/signals", authn.RequireSession(
+		authz.RequireAny("video.read.case")(http.HandlerFunc(d.counselorVideoSignals)),
+	))
+	mux.Handle("GET /api/v1/staff/video-clips/{clipId}/playback", authn.RequireSession(
+		authz.RequireAny("video.read.staff")(http.HandlerFunc(d.staffVideoClipPlayback)),
+	))
+	mux.Handle("GET /api/v1/counselor/video-clips/{clipId}/playback", authn.RequireSession(
+		authz.RequireAny("video.read.case")(http.HandlerFunc(d.counselorVideoClipPlayback)),
 	))
 
 	mux.HandleFunc("/", notFound)

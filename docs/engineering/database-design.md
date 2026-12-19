@@ -1,6 +1,6 @@
 # TAP 心理援助系统 · 数据库设计
 
-> 版本：v1.0　|　日期：2026-12-18
+> 版本：v1.0　|　日期：2026-12-19
 > 范围：v1.0 核心域（身份、测评、预警、咨询、内容、通知、AI、审计）
 > 配套：`architecture.md`（部署与数据分级）、`api-spec.md`（接口契约）、`../../migrations/0001_init.sql`（初始化 DDL）
 
@@ -127,6 +127,9 @@ erDiagram
     MESSAGE_THREAD ||--o{ MESSAGE : contains
     AI_CAPABILITY ||--o{ AI_RELEASE : publishes
     AI_CONVERSATION ||--o{ AI_MESSAGE : contains
+    AI_CONVERSATION ||--o{ VIDEO_SESSION : starts
+    VIDEO_SESSION ||--o{ MULTIMODAL_SIGNAL : emits
+    VIDEO_SESSION ||--o{ SESSION_CLIP : records
     TENANT ||--o{ AI_USAGE_DAILY : consumes
     APPROVAL_REQUEST ||--o| REPORT_EXPORT : approves
     TENANT ||--o{ SUBMISSION : submits
@@ -160,15 +163,15 @@ erDiagram
 
 | 表 | 用途 | 关键列 | 索引与约束 |
 |---|---|---|---|
-| `instrument` | 量表定义与计分规则 | `code`、`version`、`scoring_rule`、`norm` | `uq_instrument_code_version` |
-| `instrument_item` | 题目与选项 | `instrument_id`、`seq`、`dimension` | `uq_item_seq` |
+| `instrument` | 量表定义、六板块分类与计分规则 | `code`、`version`、`category`、`domains`、`scoring_rule`、`norm` | `uq_instrument_code_version`；`idx_instrument_category`；`idx_instrument_domains` |
+| `instrument_item` | 题目、选项与限时 | `instrument_id`、`seq`、`dimension`、`time_limit_sec` | `uq_item_seq` |
 | `assessment_task` | 普查与日常测评任务 | `scope`、`start_at`、`end_at`、`status` | `idx_task_school_status` |
 | `assessment_task_target` | 任务应测名单 | `task_id`、`student_id`、`status` | `uq_task_target` |
 | `assessment_session` | 一次作答会话 | `task_id`、`student_id`、`status`、`version` | `uq_session_task_student` |
 | `assessment_answer` | 逐题作答 | `session_id`、`item_id`、`raw_value`、`score` | `uq_answer_item` |
 | `assessment_result` | 计分结果（不可变） | `session_id`、`risk_level`、`validity` | `uq_result_session` |
-| `student_profile` | 一生一档概要 | `risk_level`、`tags`、`summary_enc` | `uq_profile_student` |
-| `student_event` | 档案时间轴事件索引 | `student_id`、`event_type`、`ref_id` | `idx_event_student_time` |
+| `student_profile` | 一生一档概要、数据中心与形象配置 | `risk_level`、`tags`、`summary_enc`、`avatar_config` | `uq_profile_student` |
+| `student_event` | 档案时间轴事件索引与完整性校验 | `student_id`、`event_type`、`ref_id`、`source_version`、`payload_hash` | `idx_event_student_time` |
 | `report` | 分角色报告快照 | `subject_type`、`subject_id`、`audience` | `idx_report_subject` |
 
 ### 3.3 预警与个案
@@ -187,7 +190,7 @@ erDiagram
 | `crisis_event` | 危机事件与区县上报 | `level`、`reported_at`、`status` | `idx_crisis_district_time` |
 | `duty_roster` | 7×24 值守排班 | `roster_date`、`shift`、`user_id` | `uq_roster_slot` |
 | `duty_escalation` | 升级触达记录 | `alert_id`、`channel`、`sent_at` | `idx_escalation_alert` |
-| `anonymous_letter` | 匿名信箱 | `risk_level`、`status`、`break_glass` | `idx_letter_school_status` |
+| `anonymous_letter` | 匿名信箱与回信 SLA | `risk_level`、`status`、`assignee_id`、`first_reply_due_at`、`last_reply_at`、`closed_at`、`break_glass` | `idx_letter_school_status`；`idx_letter_assignee` |
 | `letter_reply` | 信箱回信 | `letter_id`、`author_id`、`content_enc` | `idx_letter_reply_letter` |
 | `break_glass_grant` | 破例与审批授权 | `subject_type`、`expires_at`、`status` | `idx_glass_subject` |
 
@@ -215,7 +218,7 @@ erDiagram
 | `content` | 内容主记录 | `type`、`age_min`、`age_max`、`status` | `idx_content_status_type`；`idx_content_tags` |
 | `content_release` | 冻结版本 | `content_id`、`version`、`body_hash` | `uq_release_version` |
 | `content_review` | 审核记录 | `release_id`、`result`、`reviewer_id` | `idx_review_release` |
-| `content_asset` | 图片、音频、附件 | `content_id`、`object_key` | `idx_asset_content` |
+| `content_asset` | 图片、音频、视频、附件与转码状态 | `content_id`、`object_key`、`cover_key`、`manifest_key`、`transcript`、`transcode_status` | `idx_asset_content`；`idx_asset_transcode` |
 | `resource_directory` | 医院、机构、热线地图 | `district_id`、`type`、`phone` | `idx_resource_region` |
 | `course_enrollment` | 课程与练习报名 | `user_id`、`content_id`、`progress` | `uq_enrollment_user_content` |
 | `mood_entry` | 情绪日记 | `student_id`、`mood`、`recorded_at` | `idx_mood_student_time` |
@@ -231,8 +234,11 @@ erDiagram
 | `message_thread` | 家校沟通会话 | `student_id`、`type`、`last_message_at` | `idx_thread_school_time` |
 | `message` | 沟通消息（按月分区） | `thread_id`、`sender_id`、`content_enc` | `idx_message_thread_time` |
 | `ai_conversation` | AI 会话 | `user_id`、`capability_key`、`release_id` | `idx_ai_conv_user_time` |
-| `ai_message` | 对话消息（按月分区） | `conversation_id`、`seq`、`content_enc` | `idx_ai_message_conv_seq` |
-| `ai_capability` | 8 个能力键 | `key`、`status` | 主键 `key` |
+| `ai_message` | 对话消息（按月分区，含语音引用） | `conversation_id`、`seq`、`content_enc`、`modality`、`audio_ref`、`audio_duration_ms` | `idx_ai_message_conv_seq` |
+| `video_session` | 视频咨询会话与采集质量 | `conversation_id`、`student_id`、`consent_id`、`capture_mode`、`status` | `idx_video_session_student_time` |
+| `multimodal_signal` | 端侧派生的时间窗特征 | `video_session_id`、`channel`、`feature_code`、`value_num`、`confidence` | `uq_signal_window`；`idx_signal_session_time` |
+| `session_clip` | 单独授权的短片段与留存 | `video_session_id`、`consent_id`、`purpose`、`object_key`、`retention_until` | `uq_clip_object`；`idx_clip_retention` |
+| `ai_capability` | 能力键登记 | `key`、`status` | 主键 `key` |
 | `ai_release` | 能力发布物 | `capability_key`、`version`、`status` | `uq_ai_release_version` |
 | `ai_usage_daily` | 按租户与能力的日用量 | `day`、`calls`、`tokens_in`、`cost` | `uq_usage_day` |
 | `tenant_ai_policy` | 租户能力开关与配额 | `tenant_id`、`capability_key`、`daily_quota` | 复合主键 |
@@ -343,11 +349,13 @@ erDiagram
 | `tenant_id` | `uuid` | FK → `tenant.id` | 学校租户 |
 | `student_id` | `uuid` | FK → `student.id` | 学生 |
 | `guardian_user_id` | `uuid` | FK → `user_account.id` | 14 岁以上本人签署时为空 |
-| `consent_type` | `consent_type` | NOT NULL | `assessment`、`ai_dialog`、`counseling`、`data_export` |
+| `consent_type` | `consent_type` | NOT NULL | `assessment`、`ai_dialog`、`counseling`、`data_export`、`video_capture`、`video_recording` |
 | `policy_version` | `text` | NOT NULL | 授权书版本 |
 | `status` | `consent_status` | NOT NULL | `pending`、`signed`、`revoked`、`expired` |
 | `granted_at` | `timestamptz` |  | 签署时间 |
 | `revoked_at` | `timestamptz` |  | 撤回时间 |
+| `expires_at` | `timestamptz` |  | 授权到期时间；视频采集按会话或学期到期 |
+| `scope` | `jsonb` | NOT NULL | 采集通道、用途、留存天数、是否允许片段上传 |
 | `evidence` | `jsonb` | NOT NULL | 签署方式、IP 摘要、文件 ID |
 | `created_at` / `updated_at` | `timestamptz` | NOT NULL | 审计时间 |
 
@@ -488,6 +496,62 @@ erDiagram
 | `created_at` | `timestamptz` | NOT NULL | 分区键 |
 
 分区主键为 `(id, created_at)`；表只允许 `INSERT` 与 `SELECT`。
+
+### 4.13 `video_session` / `multimodal_signal` / `session_clip`
+
+**`video_session`**
+
+| 字段 | 类型 | 约束 | 说明 |
+|---|---|---|---|
+| `id` | `uuid` | PK | 视频会话 ID |
+| `tenant_id` | `uuid` | FK → `tenant.id` | 学校租户 |
+| `conversation_id` | `uuid` | FK → `ai_conversation.id` | 关联 AI 对话 |
+| `student_id` | `uuid` | FK → `student.id` | 学生 |
+| `consent_id` | `uuid` | FK → `student_consent.id` | 视频采集授权，可空表示仅语音 |
+| `render_mode` | `text` | NOT NULL | v1 固定 `client_avatar` |
+| `capture_mode` | `capture_mode` | NOT NULL | `off`、`on_device`、`clip_upload` |
+| `status` | `video_session_status` | NOT NULL | `active`、`ended`、`failed` |
+| `client_platform` | `text` |  | iOS/Android/Web 与版本 |
+| `avatar_model_version` | `text` |  | 端侧形象模型版本 |
+| `vision_model_version` | `text` |  | 端侧视觉模型版本 |
+| `quality` | `jsonb` | NOT NULL | 帧率、丢帧、光照、人脸可见率 |
+| `analysis_status` | `text` | NOT NULL | `pending`、`processing`、`ready`、`failed` |
+| `started_at` / `ended_at` | `timestamptz` |  | 会话起止 |
+| `created_at` / `updated_at` | `timestamptz` | NOT NULL | 审计时间 |
+
+**`multimodal_signal`**
+
+| 字段 | 类型 | 约束 | 说明 |
+|---|---|---|---|
+| `id` | `uuid` | PK | 信号 ID |
+| `tenant_id` | `uuid` | FK → `tenant.id` | 学校租户 |
+| `video_session_id` | `uuid` | FK → `video_session.id` | 视频会话 |
+| `channel` | `multimodal_channel` | NOT NULL | `face`、`voice`、`behavior` |
+| `feature_code` | `text` | NOT NULL | 白名单特征码 |
+| `window_start` / `window_end` | `timestamptz` | NOT NULL | 聚合时间窗 |
+| `value_num` / `value_text` | `numeric` / `text` | 二选一 | 特征值 |
+| `confidence` / `quality` | `numeric(5,4)` | 0–1 | 置信度与采集质量 |
+| `model_name` / `model_version` | `text` |  | 端侧或服务端模型标识 |
+| `on_device` | `boolean` | NOT NULL | 是否端侧计算 |
+| `raw_uploaded` | `boolean` | NOT NULL | 是否包含原始帧，默认 false |
+| `created_at` | `timestamptz` | NOT NULL | 写入时间 |
+
+**`session_clip`**
+
+| 字段 | 类型 | 约束 | 说明 |
+|---|---|---|---|
+| `id` | `uuid` | PK | 片段 ID |
+| `tenant_id` | `uuid` | FK → `tenant.id` | 学校租户 |
+| `video_session_id` | `uuid` | FK → `video_session.id` | 视频会话 |
+| `consent_id` | `uuid` | FK → `student_consent.id` | `video_recording` 授权 |
+| `purpose` | `text` | NOT NULL | `risk_review`、`quality_review`、`student_review` |
+| `object_key` | `text` | UNIQUE | 对象存储键，禁止裸桶访问 |
+| `duration_seconds` | `integer` | 5–60 | 片段时长 |
+| `byte_size` | `bigint` |  | 文件大小 |
+| `sha256` | `bytea` |  | 完整性校验 |
+| `status` | `session_clip_status` | NOT NULL | `uploaded`、`scanned`、`deleted` |
+| `retention_until` | `timestamptz` | NOT NULL | 到期自动删除 |
+| `created_at` / `deleted_at` | `timestamptz` |  | 上传与删除时间 |
 
 ---
 
@@ -709,6 +773,26 @@ CREATE POLICY directory_read ON app.counselor
 - `quality_review` 记录 SLA、投诉与随机抽查结论，机构可见与本机构订单相关的质控结果，平台可见全量。
 - 上报、督办、政策任务的每次状态变化写入 `audit_log`，并产生 `outbox_event` 供通知与报表消费。
 
+### 6.11 短视频、语音与数字人
+
+- 短视频原片、封面、字幕与 HLS 清单统一放对象存储；`content_asset` 只保存 `object_key`、`cover_key`、`subtitle_key`、`manifest_key`、`transcript`、`width/height`、`duration_seconds` 与 `transcode_status`。
+- 自适应转码由对象存储媒体处理完成，不在业务服务内建转码集群；上传后置 `pending`，对象存储回调后更新 `ready` 或 `failed`，并发出 `content.asset_ready` 事件。
+- `mime` 为 `video/*` 且 `transcode_status = 'ready'` 时必须有 `manifest_key`，由数据库约束兜底，避免播放地址指向空清单。
+- 播放使用短时效签名 URL，学生端按内容与租户鉴权后获取 HLS 主清单；CDN 缓存已授权对象，禁止对象存储桶公网直读。
+- 视频转写文本写入 `content_asset.transcript`，标题、摘要、标签与转写共同参与检索；v1 使用 PostgreSQL 模糊/全文检索，不引入独立搜索引擎。
+- 数字人采用客户端渲染：`student_profile.avatar_config` 保存学生覆盖配置，`tenant.settings.avatar` 保存租户默认形象、音色与开关；服务端只提供 TTS 音频，不生成视频流。
+- `ai_message.modality` 区分文字与语音，`audio_ref` 只保存短时效对象引用或 TTS 缓存键，不长期保存音频正文；语音转写文本仍按对话密文规则加密。
+
+### 6.12 视频咨询与多模态信号
+
+- `video_session` 一次视频咨询一行，关联 `ai_conversation`；`render_mode = 'client_avatar'` 表示虚拟人画面在端侧渲染，服务端不保存视频流。
+- `multimodal_signal` 只存端侧时间窗聚合特征，不存原始帧、关键点序列或视频正文；`(video_session_id, channel, feature_code, window_start)` 唯一，客户端重试使用 `ON CONFLICT DO NOTHING` 保证幂等。
+- 特征码采用白名单（如 `expression_valence`、`gaze_off_ratio`、`head_pose_variance`、`engagement_score`、`response_latency_ms`、`answer_revision_count`、`touch_path_entropy`），未知特征码拒绝写入，避免客户端塞入任意内容。
+- `raw_uploaded` 默认 false；如未来引入服务端抽帧，必须单独评审并升级数据分级，不得复用本表存原始帧。
+- `session_clip` 只在 `video_recording` 授权下创建，`retention_until` 由租户策略计算（默认 7 天、上限 30 天）；到期任务先删对象再置 `deleted`，删除动作写 `audit_log`。
+- 授权撤回触发 `consent.revoked`，消费者立即停用会话并从缓存清除未上传片段；已上传片段按策略提前删除，不能继续用于分析。
+- 视频信号只作为风险与摘要的辅助输入，不单独产生红色预警；`ai_message` 仍按文本/语音保存，视频会话通过 `video_session_id` 关联，不把视频帧塞进消息表。
+
 ---
 
 ## 7. 索引与性能
@@ -750,6 +834,7 @@ CREATE POLICY directory_read ON app.counselor
 - 分区提前 6 个月创建，默认分区兜底；运维任务每月检查并补建。
 - 分区命名 `{table}_{YYYYMM}`；归档使用 `DETACH PARTITION`，不直接删除在线分区。
 - 分区表主键包含分区键，例如 `(id, created_at)`；跨分区唯一性由应用与幂等键保证。
+- `multimodal_signal` v1 不分区，按月归档并配合 2 年在线留存；单表超过 5 亿行或写入 p95 超过 50 ms 时按 `window_start` 月分区。
 
 ### 8.2 留存
 
@@ -759,6 +844,8 @@ CREATE POLICY directory_read ON app.counselor
 | 预警与个案 | 结案后 3 年 | 结案后 10 年 | 危机事件按监管要求延长 |
 | 咨询记录 | 结案后 3 年 | 结案后 10 年 | 加密归档，仅合规调阅 |
 | 对话与消息 | 2 年 | 3 年 | 高风险会话随个案延长 |
+| 多模态信号 | 2 年 | 3 年 | 仅派生特征，随对话/个案归档 |
+| 视频片段 | 7 天（上限 30 天） | 不保留 | 到期自动删除，删除动作审计 |
 | 审计日志 | 6 个月在线 | 关键操作 3 年 | 导出、破例、权限变更单独归档 |
 | 导出文件 | 7 天 | 不保留 | 过期即删除并记录 |
 
@@ -807,8 +894,8 @@ CREATE POLICY directory_read ON app.counselor
 |---|---|---|---|
 | L1 公开 | `content`、`content_release`、`resource_directory` | 明文 | 无需授权，按年龄过滤 |
 | L2 内部 | `tenant`、`org_unit`、`metric_snapshot`、`notification_template` | 明文 + 租户隔离 | 岗位权限 |
-| L3 敏感 | `student`、`user_account`、`assessment_session`、`assessment_result`、`guardian_binding`、`student_consent` | 姓名/手机号/学籍号加密，HMAC 索引 | 最小必要 + 数据范围 + 审计 |
-| L4 高敏 | `session_note`、`case_action.content_enc`、`anonymous_letter`、`letter_reply`、`help_request.message_enc`、`crisis_event.summary_enc`、`ai_message.content_enc`、`tenant_key.private_key_ref` | 信封加密，DEK 与私钥存 KMS/HSM | 双人复核 + 限时授权 + 强审计 |
+| L3 敏感 | `student`、`user_account`、`assessment_session`、`assessment_result`、`guardian_binding`、`student_consent`、`multimodal_signal` | 姓名/手机号/学籍号加密，HMAC 索引；信号表仅存派生值 | 最小必要 + 数据范围 + 审计 |
+| L4 高敏 | `session_note`、`case_action.content_enc`、`anonymous_letter`、`letter_reply`、`help_request.message_enc`、`crisis_event.summary_enc`、`ai_message.content_enc`、`session_clip.object_key`、`tenant_key.private_key_ref` | 信封加密，DEK 与私钥存 KMS/HSM；片段对象加密 | 双人复核 + 限时授权 + 强审计 |
 
 **字段规则**
 

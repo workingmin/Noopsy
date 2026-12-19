@@ -32,15 +32,15 @@ var roles = map[string]Role{
 	},
 	"head_teacher": {
 		Code: "head_teacher", Name: "班主任", Scope: "class",
-		Permissions: []string{"class.dashboard.read", "alert.read.class", "report.read.student", "message.use", "help.create"},
+		Permissions: []string{"class.dashboard.read", "alert.read.class", "report.read.student", "message.use", "help.create", "video.read.staff"},
 	},
 	"psy_teacher": {
 		Code: "psy_teacher", Name: "心理老师", Scope: "school",
-		Permissions: []string{"assessment.manage", "assessment.read", "report.read.student", "alert.read.school", "alert.review", "case.manage", "case.read.school", "letter.reply", "message.use", "export.request"},
+		Permissions: []string{"assessment.manage", "assessment.read", "report.read.student", "alert.read.school", "alert.review", "case.manage", "case.read.school", "letter.reply", "message.use", "export.request", "video.read.staff"},
 	},
 	"school_leader": {
 		Code: "school_leader", Name: "校领导", Scope: "school",
-		Permissions: []string{"school.dashboard.read", "alert.read.school", "case.read.school", "export.approve"},
+		Permissions: []string{"school.dashboard.read", "alert.read.school", "case.read.school", "export.approve", "video.read.staff"},
 	},
 	"school_admin": {
 		Code: "school_admin", Name: "学校信息管理员", Scope: "school",
@@ -56,11 +56,11 @@ var roles = map[string]Role{
 	},
 	"counselor": {
 		Code: "counselor", Name: "咨询师", Scope: "self",
-		Permissions: []string{"order.accept", "session.manage", "note.write", "followup.manage", "qualification.submit"},
+		Permissions: []string{"order.accept", "session.manage", "note.write", "followup.manage", "qualification.submit", "video.read.case"},
 	},
 	"org_admin": {
 		Code: "org_admin", Name: "机构管理员", Scope: "org",
-		Permissions: []string{"order.read.org", "counselor.manage", "complaint.respond", "qualification.submit"},
+		Permissions: []string{"order.read.org", "counselor.manage", "complaint.respond", "qualification.submit", "video.read.case"},
 	},
 	"ops": {
 		Code: "ops", Name: "平台运营", Scope: "platform",

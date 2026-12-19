@@ -14,7 +14,7 @@ contracts/
 **当前状态**
 
 - `tap.v1.yaml` 由 `../scripts/gen-openapi.py` 从 `../docs/engineering/api-spec.md` 生成。
-- `x-tap-status: implemented` 标记 P2 已实现路由（24 个），其余按终端切片补齐。
+- `x-tap-status: implemented` 标记已实现路由（38 个），其余按终端切片补齐。
 - 每个操作带 `x-tap-function`、`x-tap-data-scope`、`x-tap-aud`；AI 对话标记 `x-tap-sse`。
 
 ```bash
