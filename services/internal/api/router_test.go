@@ -111,6 +111,24 @@ func TestProtectedRouteRequiresSession(t *testing.T) {
 	}
 }
 
+func TestStudentConsentsRequiresSession(t *testing.T) {
+	app := newApp(t, false)
+	rec := app.do(t, http.MethodGet, "/api/v1/student/consents", "")
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("want 401, got %d: %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestStudentConsentsRouteRegistered(t *testing.T) {
+	app := newApp(t, true)
+	cookie := app.devSession(t, "s1", "student", "林小满")
+
+	rec := app.do(t, http.MethodGet, "/api/v1/student/consents?consent_type=video_capture&active_only=true", "", cookie)
+	if rec.Code != http.StatusServiceUnavailable {
+		t.Fatalf("want 503 without database, got %d: %s", rec.Code, rec.Body.String())
+	}
+}
+
 func TestDevSessionLoginFlow(t *testing.T) {
 	app := newApp(t, true)
 	cookie := app.devSession(t, "s1", "student", "林小满")
@@ -145,6 +163,55 @@ func TestStaffAlertsEnforcesPermission(t *testing.T) {
 	rec = app.do(t, http.MethodGet, "/api/v1/staff/alerts", "", studentOnStaff)
 	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "FORBIDDEN") {
 		t.Fatalf("student alert access %d: %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestVideoRoutesRequireDatabaseAndPermission(t *testing.T) {
+	app := newApp(t, true)
+
+	student := app.devSession(t, "s1", "student", "林小满")
+	rec := app.do(t, http.MethodGet, "/api/v1/student/ai/video-sessions", "", student)
+	if rec.Code != http.StatusServiceUnavailable || !strings.Contains(rec.Body.String(), "SERVICE_UNAVAILABLE") {
+		t.Fatalf("student video sessions %d: %s", rec.Code, rec.Body.String())
+	}
+
+	guardian := app.devSession(t, "s1", "guardian", "家长")
+	rec = app.do(t, http.MethodGet, "/api/v1/student/ai/video-sessions", "", guardian)
+	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "FORBIDDEN") {
+		t.Fatalf("guardian video sessions %d: %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestVideoReadRoutesEnforceRolePermissions(t *testing.T) {
+	app := newApp(t, true)
+	const sessionID = "11111111-1111-4111-8111-111111111111"
+
+	psyTeacher := app.devSession(t, "s3", "psy_teacher", "王老师")
+	rec := app.do(t, http.MethodGet, "/api/v1/staff/students/55555555-5555-4555-8555-555555555551/video-sessions", "", psyTeacher)
+	if rec.Code != http.StatusServiceUnavailable || !strings.Contains(rec.Body.String(), "SERVICE_UNAVAILABLE") {
+		t.Fatalf("psy_teacher video sessions %d: %s", rec.Code, rec.Body.String())
+	}
+	rec = app.do(t, http.MethodGet, "/api/v1/staff/video-sessions/"+sessionID+"/signals", "", psyTeacher)
+	if rec.Code != http.StatusServiceUnavailable || !strings.Contains(rec.Body.String(), "SERVICE_UNAVAILABLE") {
+		t.Fatalf("psy_teacher signals %d: %s", rec.Code, rec.Body.String())
+	}
+
+	studentOnStaff := app.devSession(t, "s3", "student", "误入学生")
+	rec = app.do(t, http.MethodGet, "/api/v1/staff/video-sessions/"+sessionID+"/signals", "", studentOnStaff)
+	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "FORBIDDEN") {
+		t.Fatalf("student staff signals %d: %s", rec.Code, rec.Body.String())
+	}
+
+	counselor := app.devSession(t, "s5", "counselor", "陈咨询师")
+	rec = app.do(t, http.MethodGet, "/api/v1/counselor/video-sessions/"+sessionID+"/signals", "", counselor)
+	if rec.Code != http.StatusServiceUnavailable || !strings.Contains(rec.Body.String(), "SERVICE_UNAVAILABLE") {
+		t.Fatalf("counselor signals %d: %s", rec.Code, rec.Body.String())
+	}
+
+	guardianOnS5 := app.devSession(t, "s5", "guardian", "家长")
+	rec = app.do(t, http.MethodGet, "/api/v1/counselor/video-sessions/"+sessionID+"/signals", "", guardianOnS5)
+	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "FORBIDDEN") {
+		t.Fatalf("guardian counselor signals %d: %s", rec.Code, rec.Body.String())
 	}
 }
 

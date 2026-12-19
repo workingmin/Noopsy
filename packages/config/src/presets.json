@@ -1,0 +1,21 @@
+{
+  "defaultPreset": "hangzhou-demo",
+  "presets": {
+    "hangzhou-demo": {
+      "platformName": "Noopsy",
+      "districtName": "杭州市西湖区教育局",
+      "schoolName": "杭州市示范中学",
+      "schoolShortName": "示范中学",
+      "className": "七年三班",
+      "logoText": "示"
+    },
+    "yunqi-demo": {
+      "platformName": "Noopsy",
+      "districtName": "杭州市西湖区教育局",
+      "schoolName": "云栖实验中学",
+      "schoolShortName": "云栖实验",
+      "className": "初二（3）班",
+      "logoText": "云"
+    }
+  }
+}

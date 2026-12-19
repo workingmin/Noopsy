@@ -13,23 +13,28 @@ const devSessionSecret = "dev-only-insecure-session-secret-32b"
 
 // API is the configuration of cmd/api.
 type API struct {
-	Env               string
-	Addr              string
-	DatabaseURL       string
-	SessionSecret     string
-	SessionTTL        time.Duration
-	CookieDomain      string
-	CookieSecure      bool
-	DevSessions       bool
-	MigrationsDir     string
-	AutoMigrate       bool
-	GatewayURL        string
-	GatewayToken      string
-	AllowedOrigins    []string
-	MaxBodyBytes      int64
-	ShutdownTimeout   time.Duration
-	ReadHeaderTimeout time.Duration
-	LogLevel          string
+	Env                string
+	Addr               string
+	DatabaseURL        string
+	SessionSecret      string
+	SessionTTL         time.Duration
+	CookieDomain       string
+	CookieSecure       bool
+	DevSessions        bool
+	MigrationsDir      string
+	AutoMigrate        bool
+	GatewayURL         string
+	GatewayToken       string
+	ObjectUploadBase   string
+	ObjectPlaybackBase string
+	ObjectSigningKey   string
+	ObjectCallbackKey  string
+	ObjectURLTTL       time.Duration
+	AllowedOrigins     []string
+	MaxBodyBytes       int64
+	ShutdownTimeout    time.Duration
+	ReadHeaderTimeout  time.Duration
+	LogLevel           string
 }
 
 // AIGateway is the configuration of cmd/ai-gateway.
@@ -45,11 +50,14 @@ type AIGateway struct {
 
 // Worker is the configuration of cmd/worker.
 type Worker struct {
-	Env             string
-	DatabaseURL     string
-	TickInterval    time.Duration
-	ShutdownTimeout time.Duration
-	LogLevel        string
+	Env              string
+	DatabaseURL      string
+	TickInterval     time.Duration
+	ObjectUploadBase string
+	ObjectSigningKey string
+	ObjectURLTTL     time.Duration
+	ShutdownTimeout  time.Duration
+	LogLevel         string
 }
 
 // LoadAPI loads and validates the API configuration.
@@ -73,23 +81,28 @@ func LoadAPI() (API, error) {
 	}
 
 	cfg := API{
-		Env:               env,
-		Addr:              getenv("API_ADDR", "127.0.0.1:"+getenv("API_PORT", "9200")),
-		DatabaseURL:       os.Getenv("DATABASE_URL"),
-		SessionSecret:     secret,
-		SessionTTL:        getdur("AUTH_SESSION_TTL", 2*time.Hour),
-		CookieDomain:      os.Getenv("SESSION_COOKIE_DOMAIN"),
-		CookieSecure:      getbool("SESSION_COOKIE_SECURE", env != "dev"),
-		DevSessions:       getbool("AUTH_DEV_SESSIONS", env == "dev"),
-		MigrationsDir:     os.Getenv("NOOPSY_MIGRATIONS_DIR"),
-		AutoMigrate:       getbool("DB_AUTO_MIGRATE", false),
-		GatewayURL:        os.Getenv("LLM_GATEWAY_URL"),
-		GatewayToken:      os.Getenv("LLM_GATEWAY_TOKEN"),
-		AllowedOrigins:    getlist("CORS_ALLOWED_ORIGINS", defaultOrigins(env)),
-		MaxBodyBytes:      int64(getint("HTTP_MAX_BODY_BYTES", 1<<20)),
-		ShutdownTimeout:   getdur("HTTP_SHUTDOWN_TIMEOUT", 20*time.Second),
-		ReadHeaderTimeout: getdur("HTTP_READ_HEADER_TIMEOUT", 5*time.Second),
-		LogLevel:          getenv("LOG_LEVEL", "info"),
+		Env:                env,
+		Addr:               getenv("API_ADDR", "127.0.0.1:"+getenv("API_PORT", "9200")),
+		DatabaseURL:        os.Getenv("DATABASE_URL"),
+		SessionSecret:      secret,
+		SessionTTL:         getdur("AUTH_SESSION_TTL", 2*time.Hour),
+		CookieDomain:       os.Getenv("SESSION_COOKIE_DOMAIN"),
+		CookieSecure:       getbool("SESSION_COOKIE_SECURE", env != "dev"),
+		DevSessions:        getbool("AUTH_DEV_SESSIONS", env == "dev"),
+		MigrationsDir:      os.Getenv("NOOPSY_MIGRATIONS_DIR"),
+		AutoMigrate:        getbool("DB_AUTO_MIGRATE", false),
+		GatewayURL:         os.Getenv("LLM_GATEWAY_URL"),
+		GatewayToken:       os.Getenv("LLM_GATEWAY_TOKEN"),
+		ObjectUploadBase:   strings.TrimRight(strings.TrimSpace(os.Getenv("OBJECT_STORAGE_UPLOAD_BASE")), "/"),
+		ObjectPlaybackBase: strings.TrimRight(firstNonEmpty(os.Getenv("OBJECT_STORAGE_PLAYBACK_BASE"), os.Getenv("OBJECT_STORAGE_UPLOAD_BASE")), "/"),
+		ObjectSigningKey:   os.Getenv("OBJECT_STORAGE_SIGNING_KEY"),
+		ObjectCallbackKey:  firstNonEmpty(os.Getenv("OBJECT_STORAGE_CALLBACK_SECRET"), os.Getenv("OBJECT_STORAGE_SIGNING_KEY")),
+		ObjectURLTTL:       getdur("OBJECT_STORAGE_URL_TTL", 10*time.Minute),
+		AllowedOrigins:     getlist("CORS_ALLOWED_ORIGINS", defaultOrigins(env)),
+		MaxBodyBytes:       int64(getint("HTTP_MAX_BODY_BYTES", 1<<20)),
+		ShutdownTimeout:    getdur("HTTP_SHUTDOWN_TIMEOUT", 20*time.Second),
+		ReadHeaderTimeout:  getdur("HTTP_READ_HEADER_TIMEOUT", 5*time.Second),
+		LogLevel:           getenv("LOG_LEVEL", "info"),
 	}
 	if env == "prod" && !cfg.CookieSecure {
 		return API{}, fmt.Errorf("SESSION_COOKIE_SECURE must be true when NOOPSY_ENV=prod")
@@ -118,11 +131,14 @@ func LoadAIGateway() (AIGateway, error) {
 // LoadWorker loads and validates the worker configuration.
 func LoadWorker() (Worker, error) {
 	return Worker{
-		Env:             strings.ToLower(getenv("NOOPSY_ENV", "dev")),
-		DatabaseURL:     os.Getenv("DATABASE_URL"),
-		TickInterval:    getdur("WORKER_TICK", 30*time.Second),
-		ShutdownTimeout: getdur("HTTP_SHUTDOWN_TIMEOUT", 20*time.Second),
-		LogLevel:        getenv("LOG_LEVEL", "info"),
+		Env:              strings.ToLower(getenv("NOOPSY_ENV", "dev")),
+		DatabaseURL:      os.Getenv("DATABASE_URL"),
+		TickInterval:     getdur("WORKER_TICK", 30*time.Second),
+		ObjectUploadBase: strings.TrimRight(strings.TrimSpace(os.Getenv("OBJECT_STORAGE_UPLOAD_BASE")), "/"),
+		ObjectSigningKey: os.Getenv("OBJECT_STORAGE_SIGNING_KEY"),
+		ObjectURLTTL:     getdur("OBJECT_STORAGE_URL_TTL", 10*time.Minute),
+		ShutdownTimeout:  getdur("HTTP_SHUTDOWN_TIMEOUT", 20*time.Second),
+		LogLevel:         getenv("LOG_LEVEL", "info"),
 	}, nil
 }
 
@@ -138,6 +154,15 @@ func getenv(key, fallback string) string {
 		return v
 	}
 	return fallback
+}
+
+func firstNonEmpty(values ...string) string {
+	for _, value := range values {
+		if strings.TrimSpace(value) != "" {
+			return strings.TrimSpace(value)
+		}
+	}
+	return ""
 }
 
 func getbool(key string, fallback bool) bool {

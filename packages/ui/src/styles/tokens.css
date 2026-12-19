@@ -1,0 +1,40 @@
+:root {
+  --ink: #111827;
+  --sub: #667085;
+  --line: #e6eaf2;
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --brand: #2f6bff;
+  --brand-soft: #eaf0ff;
+  --teal: #0fa98f;
+  --amber: #f59e0b;
+  --red: #e5484d;
+  --purple: #7c5cfc;
+  --radius: 16px;
+  --shadow: 0 8px 28px rgba(16, 24, 40, 0.08);
+  --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}

@@ -132,14 +132,14 @@ path_for() {
 
 marker_for() {
   case "$1" in
-    portal) echo "终端原型索引" ;;
-    s1) echo "S1 学生端" ;;
-    s2) echo "S2 家长端" ;;
-    s3) echo "S3 教职工端" ;;
-    s4a) echo "S4a 校级管理端" ;;
-    s4b) echo "S4b 区级管理端" ;;
-    s5) echo "S5 咨询服务端" ;;
-    s6) echo "S6 运营后台" ;;
+    portal) echo 'name="noopsy-app" content="portal"' ;;
+    s1) echo 'name="noopsy-app" content="s1"' ;;
+    s2) echo 'name="noopsy-app" content="s2"' ;;
+    s3) echo 'name="noopsy-app" content="s3"' ;;
+    s4a) echo 'name="noopsy-app" content="s4a"' ;;
+    s4b) echo 'name="noopsy-app" content="s4b"' ;;
+    s5) echo 'name="noopsy-app" content="s5"' ;;
+    s6) echo 'name="noopsy-app" content="s6"' ;;
     *) echo "" ;;
   esac
 }
@@ -157,7 +157,7 @@ verify_static() {
     rm -f "/tmp/noopsy-verify-$$.html"
     return 1
   fi
-  grep -q "${marker}" "/tmp/noopsy-verify-$$.html" || {
+  grep -qF -- "${marker}" "/tmp/noopsy-verify-$$.html" || {
     echo "健康检查失败: ${url} 未找到页面标记「${marker}」" >&2
     rm -f "/tmp/noopsy-verify-$$.html"
     return 1

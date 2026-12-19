@@ -13,6 +13,7 @@ import (
 	"github.com/workingmin/noopsy/services/internal/platform/config"
 	"github.com/workingmin/noopsy/services/internal/platform/logx"
 	"github.com/workingmin/noopsy/services/internal/platform/store"
+	"github.com/workingmin/noopsy/services/internal/storage"
 	"github.com/workingmin/noopsy/services/internal/worker"
 )
 
@@ -53,9 +54,22 @@ func run() error {
 	}
 
 	w := worker.New(log, st, cfg.TickInterval)
+	if cfg.ObjectUploadBase != "" && cfg.ObjectSigningKey != "" {
+		signer, signerErr := storage.NewHMACSigner(cfg.ObjectUploadBase, cfg.ObjectSigningKey)
+		if signerErr != nil {
+			if cfg.Env == "prod" {
+				return fmt.Errorf("object storage: %w", signerErr)
+			}
+			log.Warn("object_storage_unconfigured", "error", signerErr)
+		} else {
+			w = w.WithClipDeleter(signer)
+		}
+	} else if cfg.Env == "prod" {
+		return fmt.Errorf("object storage is required for clip retention when NOOPSY_ENV=prod")
+	}
 	if *once {
 		snapshot, tickErr := w.Tick(ctx)
-		log.Info("worker_tick", "database", snapshot.Database, "overdue_alerts", snapshot.OverdueAlerts, "pending_outbox", snapshot.PendingOutbox)
+		log.Info("worker_tick", "database", snapshot.Database, "overdue_alerts", snapshot.OverdueAlerts, "pending_outbox", snapshot.PendingOutbox, "purged_clips", snapshot.PurgedClips, "analyzed_sessions", snapshot.AnalyzedSessions)
 		return tickErr
 	}
 	return w.Run(ctx)

@@ -15,8 +15,13 @@ func TestAllowed(t *testing.T) {
 		want       bool
 	}{
 		{"psy_teacher", "alert.review", true},
+		{"psy_teacher", "video.read.staff", true},
+		{"head_teacher", "video.read.staff", true},
 		{"psy_teacher", "tenant.manage", false},
 		{"student", "assessment.take", true},
+		{"student", "video.read.staff", false},
+		{"counselor", "video.read.case", true},
+		{"guardian", "video.read.case", false},
 		{"student", "alert.review", false},
 		{"sys_admin", "platform.admin", true},
 		{"unknown", "assessment.take", false},

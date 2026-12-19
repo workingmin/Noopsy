@@ -2,7 +2,7 @@
 
 > 版本：v1.1　|　日期：2026-12-18
 > 范围：7 个交互终端的演示环境；单域名 + 路径路由
-> 配套：`../prototypes/index.html`（当前静态产物）、`../engineering/architecture.md`（部署形态）、`../../deploy/`（脚本）
+> 配套：`../prototypes/index.html`（当前静态产物）、`../engineering/architecture.md`（部署形态）、`video-readiness.md`（视频 P0 上线闸门）、`../../deploy/`（脚本）
 
 ---
 
@@ -56,6 +56,9 @@ API 的 P1 运行约定：
 - 配置来自 `conf/env`（模板见 `deploy/conf/env.example`）；`run-api.sh` 传入的 `-c config.yaml` 被接受但不读取，后续接入 YAML 配置时再启用。
 - 仓库 `migrations/` 需同步到 `/usr/local/services/noopsy/migrations`，并在重启前执行 `noopsy-api -migrate`；该步骤随 P2 发布联调并入 `deploy.sh`。
 - `/healthz` 仅表示进程存活；发布后的就绪判定应轮询 `/readyz`，数据库或迁移未就绪时返回 503。
+- 视频片段上传需配置 `OBJECT_STORAGE_UPLOAD_BASE`、`OBJECT_STORAGE_SIGNING_KEY` 与 `OBJECT_STORAGE_URL_TTL`；对象存储回调另用 `OBJECT_STORAGE_CALLBACK_SECRET`（未单独配置时复用签名密钥）。未配置时仅 `/clips` 返回 503、回调返回 503，不影响会话与信号主链路。
+- 片段播放使用 `OBJECT_STORAGE_PLAYBACK_BASE`（未配置时复用上传网关地址）签发短时 `GET` 地址，播放必须携带 `X-Approval-Id`。
+- `noopsy-worker` 使用同一组对象存储变量执行片段到期清理：先以签名 DELETE 删除对象，再置 `deleted` 并写 `video.clip.purged` 审计；`NOOPSY_ENV=prod` 时必须配置，否则拒绝启动。
 
 发布目录按端独立，Caddy 按路径映射：
 
@@ -188,3 +191,6 @@ bash deploy/bootstrap.sh --with-caddy
 | 入口导航 | 首页卡片可跳转 7 个终端路径 |
 | 回滚 | 任一端可回滚到上一版本并恢复访问 |
 | 数据 | 页面均为虚构数据，无真实姓名与联系方式 |
+| 端侧机型兼容 | Gate A 签字通过，矩阵覆盖 ≥90%，降级链路 100% 可用 |
+| 生物特征合规 | Gate B 签字通过，PIPIA/DPIA 无未关闭高风险项 |
+| 视频开关 | 白名单租户默认关闭，开启/关闭与回退演练通过 |

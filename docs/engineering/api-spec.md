@@ -1,6 +1,6 @@
 # TAP 心理援助系统 · 后端接口设计
 
-> 版本：v1.0　|　日期：2026-12-18
+> 版本：v1.0　|　日期：2026-12-19
 > 范围：7 个终端（S1–S6）、8 个功能域（F1–F8）
 > 配套：`../product/functional-spec.md`（功能与状态机）、`architecture.md`（分层与部署）、`database-design.md`（库表）、`../../migrations/0001_init.sql`（初始化 DDL）
 
@@ -216,6 +216,18 @@
 | POST | `/student/ai/conversations/{id}/messages` | 发送消息，SSE 流式返回 | F3-01、F3-02 | `self` |
 | POST | `/student/ai/conversations/{id}/handoffs` | 请求转人工或心理老师 | F3-02、F3-07 | `self` |
 | POST | `/student/ai/conversations/{id}/closures` | 结束对话 | F3-01 | `self` |
+| POST | `/student/ai/transcriptions` | 语音转写为文本（ASR） | F3-01 | `self` |
+| POST | `/student/ai/conversations/{id}/speech` | 文本转语音，返回音频地址（TTS） | F3-10 | `self` |
+| GET | `/student/avatar-profile` | 虚拟形象、音色与开关配置 | F3-10 | `self` |
+| PATCH | `/student/avatar-profile` | 更新形象、音色与开关 | F3-10 | `self` |
+| GET | `/student/ai/video-sessions` | 视频咨询会话列表 | F3-10 | `self` |
+| POST | `/student/ai/video-sessions` | 创建视频咨询会话，校验视频采集授权 | F3-10、F3-11 | `self` |
+| GET | `/student/ai/video-sessions/{id}` | 会话状态、采集质量与降级原因 | F3-10、F3-11 | `self` |
+| POST | `/student/ai/video-sessions/{id}/signals` | 批量上报端侧派生特征 | F3-11 | `self` |
+| POST | `/student/ai/video-sessions/{id}/clips` | 申请授权短片段上传地址 | F3-11 | `self` |
+| POST | `/student/ai/video-sessions/{id}/clips/{clipId}/completion` | 登记片段上传完成与完整性摘要 | F3-11 | `self` |
+| POST | `/student/ai/video-sessions/{id}/closures` | 结束视频会话并触发摘要 | F3-10、F3-12 | `self` |
+| GET | `/student/ai/video-sessions/{id}/summary` | 多模态会话摘要（本人可见） | F3-11、F3-12 | `self` |
 | GET | `/student/programs` | 自助干预练习包 | F3-03 | `self` |
 | POST | `/student/programs/{programId}/enrollments` | 加入练习 | F3-03 | `self` |
 | GET | `/student/enrollments` | 练习进度 | F3-03、F3-04 | `self` |
@@ -223,13 +235,14 @@
 | POST | `/student/enrollments/{id}/completions` | 完成练习并触发复测 | F3-04 | `self` |
 | GET | `/student/mood-entries` | 情绪日记列表 | F3-05 | `self` |
 | POST | `/student/mood-entries` | 记录情绪与事件 | F3-05 | `self` |
-| GET | `/student/letters` | 匿名信箱来信与回信 | F2-07、F3-06 | `self` |
-| POST | `/student/letters` | 投递匿名信 | F2-07 | `self` |
-| GET | `/student/letters/{id}` | 信件详情与处理状态 | F2-07 | `self` |
+| GET | `/student/letters` | 匿名信箱来信与回信 | F3-09 | `self` |
+| POST | `/student/letters` | 投递匿名信 | F3-09 | `self` |
+| GET | `/student/letters/{id}` | 信件详情与处理状态 | F3-09 | `self` |
 | POST | `/student/help-requests` | 一键求助，生成预警 | F2-03 | `self` |
 | GET | `/student/help-requests/{id}` | 求助进度：已收到、处理人、下一步 | F3-07 | `self` |
 | GET | `/student/contents` | 科普与课程列表 | F3-06、F6-01 | `self` |
 | GET | `/student/contents/{id}` | 内容详情 | F3-06 | `self` |
+| GET | `/student/contents/{id}/playback` | 视频 HLS 播放地址与字幕 | F6-01 | `self` |
 | POST | `/student/contents/{id}/read-events` | 阅读进度与完成事件 | F6-06 | `self` |
 | GET | `/student/me/growth` | 成长记录与测评曲线 | F1-06、F3-05 | `self` |
 | GET | `/student/notifications` | 站内通知 | F8-04 | `self` |
@@ -274,6 +287,8 @@
 | GET | `/staff/students/{studentId}/timeline` | 测评、预警、咨询、干预时间轴 | F1-06 | `class` / `school` |
 | GET | `/staff/assessment-tasks` | 测评任务列表 | F1-01 | `school` |
 | POST | `/staff/assessment-tasks` | 创建普查任务 | F1-01、F1-02 | `school` |
+| GET | `/staff/instruments` | 量表目录列表（六板块、常模与状态） | F1-10 | `school` |
+| GET | `/staff/instruments/{instrumentId}` | 量表详情、维度与题目结构 | F1-10 | `school` |
 | PATCH | `/staff/assessment-tasks/{id}` | 调整时间窗、范围与提醒 | F1-01 | `school` |
 | GET | `/staff/assessment-tasks/{id}/progress` | 班级完成率与催办状态 | F1-05 | `school` |
 | POST | `/staff/assessment-tasks/{id}/reminders` | 一键催办 | F1-05 | `school` |
@@ -298,8 +313,13 @@
 | GET | `/staff/threads` | 家校沟通会话 | F5-04 | `class` |
 | POST | `/staff/threads` | 发起沟通 | F5-04 | `class` |
 | POST | `/staff/threads/{id}/messages` | 发送沟通消息 | F5-04 | `class` |
-| GET | `/staff/letters` | 匿名信箱待回列表 | F2-07 | `school` |
-| POST | `/staff/letters/{id}/replies` | 回信（高风险需破例审批） | F2-07 | `school` |
+| GET | `/staff/letters` | 匿名信箱待回列表 | F3-09 | `school` |
+| GET | `/staff/letters/{id}` | 信件详情、回信 SLA 与处理记录 | F3-09 | `school` |
+| POST | `/staff/letters/{id}/assignments` | 指派回信人与回信 SLA | F3-09 | `school` |
+| POST | `/staff/letters/{id}/replies` | 回信（高风险需破例审批） | F3-09 | `school` |
+| GET | `/staff/students/{studentId}/video-sessions` | 授权范围内的视频会话记录 | F3-11、F3-12 | `class` / `school` |
+| GET | `/staff/video-sessions/{id}/signals` | 聚合信号、质量与摘要（强审计） | F3-11、F3-12 | `class` / `school` |
+| GET | `/staff/video-clips/{clipId}/playback` | 审批后播放片段（短时签名地址，逐次留痕） | F3-11、F8-05 | `class` / `school` |
 | GET | `/staff/courses` | 教师培训课程 | F5-07 | `school` |
 | POST | `/staff/courses/{courseId}/enrollments` | 报名培训 | F5-07 | `school` |
 | GET | `/staff/me/training-records` | 学时与培训记录 | F5-07 | `self` |
@@ -385,11 +405,14 @@
 | GET | `/counselor/orders/{id}/appointments` | 预约与排期 | F4-03 | `org` / `self` |
 | POST | `/counselor/orders/{id}/appointments` | 创建预约 | F4-03 | `self` |
 | PATCH | `/counselor/appointments/{id}` | 改约或取消 | F4-03 | `self` |
+| POST | `/counselor/appointments/{id}/rtc-sessions` | 创建或加入真人视频咨询房间 | F4-03 | `self` |
 | GET | `/counselor/orders/{id}/sessions` | 履约记录 | F4-04 | `org` / `self` |
 | POST | `/counselor/orders/{id}/sessions` | 开始一次咨询 | F4-04 | `self` |
 | PATCH | `/counselor/sessions/{id}` | 更新履约状态与时长 | F4-04 | `self` |
 | POST | `/counselor/sessions/{id}/notes` | 写入结构化个案记录（L4 加密） | F4-05 | `self` |
 | POST | `/counselor/sessions/{id}/closures` | 结束本次咨询 | F4-04 | `self` |
+| GET | `/counselor/video-sessions/{id}/signals` | 个案授权范围内的视频信号摘要 | F3-11、F4-05 | `self` / `org` |
+| GET | `/counselor/video-clips/{clipId}/playback` | 个案授权与审批后播放片段 | F3-11、F4-05 | `self` / `org` |
 | POST | `/counselor/orders/{id}/follow-ups` | 结案回访 | F4-07 | `self` |
 | POST | `/counselor/orders/{id}/medical-referrals` | 转介医疗 | F4-08 | `self` |
 | GET | `/counselor/supervisions` | 督导预约与记录 | F4-06 | `self` |
@@ -411,14 +434,20 @@
 | GET | `/ops/contents` | 内容库列表 | F6-01 | `platform` |
 | POST | `/ops/contents` | 新建内容 | F6-01 | `platform` |
 | PATCH | `/ops/contents/{id}` | 编辑草稿 | F6-01、F6-02 | `platform` |
+| POST | `/ops/contents/{id}/assets` | 创建资产并获取预签名上传地址 | F6-01 | `platform` |
+| GET | `/ops/content-assets/{assetId}` | 资产详情与转码状态 | F6-01 | `platform` |
+| POST | `/ops/content-assets/{assetId}/transcodings` | 触发或重试对象存储自适应转码 | F6-01 | `platform` |
 | POST | `/ops/contents/{id}/reviews` | 提交审核或审核结论 | F6-03 | `platform` |
 | POST | `/ops/contents/{id}/publishes` | 发布并冻结版本 | F6-02、F6-03 | `platform` |
 | POST | `/ops/contents/{id}/offlines` | 紧急下线 | F6-03 | `platform` |
 | GET | `/ops/content-releases` | 版本与回滚记录 | F6-02 | `platform` |
+| GET | `/ops/instruments` | 量表目录列表与状态 | F1-10 | `platform` |
+| POST | `/ops/instruments` | 新建量表、维度与题目结构 | F1-10 | `platform` |
+| PATCH | `/ops/instruments/{id}` | 编辑量表、常模与计分规则 | F1-10 | `platform` |
 | GET | `/ops/resources` | 资源地图条目 | F6-05 | `platform` |
 | POST | `/ops/resources` | 新增医院、机构或热线 | F6-05 | `platform` |
 | PATCH | `/ops/resources/{id}` | 更新值班电话与绿色通道 | F6-05 | `platform` |
-| GET | `/ops/ai/capabilities` | 8 个能力键与发布状态 | F7-07 | `platform` |
+| GET | `/ops/ai/capabilities` | 能力键与发布状态 | F7-07 | `platform` |
 | GET | `/ops/ai/capabilities/{key}/releases` | 能力发布历史 | F7-07 | `platform` |
 | POST | `/ops/ai/releases` | 创建发布物 | F7-07 | `platform` |
 | POST | `/ops/ai/releases/{id}/canaries` | 灰度放量 | F7-07 | `platform` |
@@ -436,6 +465,8 @@
 | POST | `/ops/counselors/{id}/reviews` | 咨询师资质复核 | F7-05 | `platform` |
 | GET | `/ops/quality/queues` | 质控队列（超时、投诉、爽约） | F7-06 | `platform` |
 | POST | `/ops/quality/reviews` | 质控抽查结论 | F7-06 | `platform` |
+| GET | `/ops/session-clips/{id}` | 片段元数据、留存与访问审计 | F3-11、F8-05 | `platform` |
+| POST | `/ops/session-clips/{id}/deletions` | 审批后提前删除片段 | F3-11、F8-05 | `platform` |
 | GET | `/ops/complaints` | 投诉列表 | F7-06 | `platform` |
 | GET | `/ops/exports` | 平台导出审批列表 | F8-06 | `platform` |
 | POST | `/ops/exports/{id}/approvals` | 审批导出 | F8-06 | `platform` |
@@ -785,6 +816,139 @@ data: {"message_id":"0193f6...","finish_reason":"stop","usage":{"tokens_in":412,
 
 **约束**：平台不持有区县私钥；导出包只能由区县节点解密；跨区县数据一律拒绝。
 
+### 4.9 视频咨询与多模态信号（S1）
+
+**实现状态**：S1 切片已实现会话创建、列表、详情、信号上报、结束与摘要 6 个操作，以及片段上传签发与完成登记 2 个操作；S3/S5 已实现校内会话列表、校内信号复核与个案授权信号复核 3 个操作，均要求 `X-Access-Reason` 并写 `audit_log`。对象存储回调已接入上传确认与扫描结果推进，到期清理 worker 与片段播放审批已落地，`multimodal.session.analyze` 能力发布物与 worker 分析已接入。当前摘要仅做规则聚合，不产生诊断或人格标签。
+
+`POST /api/v1/student/ai/video-sessions`
+
+```json
+{
+  "conversation_id": "0193f4...",
+  "capture_mode": "on_device",
+  "consent_id": "0193f7...",
+  "client": {
+    "platform": "ios",
+    "app_version": "1.0.0",
+    "device_class": "mid"
+  }
+}
+```
+
+```json
+{
+  "code": "OK",
+  "message": "success",
+  "data": {
+    "video_session_id": "0193f8...",
+    "render_mode": "client_avatar",
+    "status": "active",
+    "avatar": {"model": "live2d-v2", "voice": "female_teen_01"},
+    "capture": {
+      "mode": "on_device",
+      "fps": 10,
+      "upload_interval_sec": 15,
+      "raw_upload": false
+    },
+    "ice": null
+  }
+}
+```
+
+**信号上报**
+
+`POST /api/v1/student/ai/video-sessions/{id}/signals`
+
+```json
+{
+  "batch_id": "b-0193f9",
+  "signals": [
+    {
+      "channel": "face",
+      "feature": "expression_valence",
+      "window_start": "2026-12-19T10:01:00+08:00",
+      "window_end": "2026-12-19T10:01:15+08:00",
+      "value": 0.12,
+      "confidence": 0.81,
+      "quality": 0.93
+    },
+    {
+      "channel": "behavior",
+      "feature": "response_latency_ms",
+      "window_start": "2026-12-19T10:01:00+08:00",
+      "window_end": "2026-12-19T10:01:15+08:00",
+      "value": 4200,
+      "confidence": 1.0,
+      "quality": 1.0
+    },
+    {
+      "channel": "behavior",
+      "feature": "answer_revision_count",
+      "window_start": "2026-12-19T10:01:00+08:00",
+      "window_end": "2026-12-19T10:01:15+08:00",
+      "value": 2,
+      "confidence": 1.0,
+      "quality": 1.0
+    }
+  ],
+  "client_model": {"name": "face-landmark", "version": "2026.11"}
+}
+```
+
+**片段上传**
+
+`POST /api/v1/student/ai/video-sessions/{id}/clips`
+
+```json
+{
+  "consent_id": "0193fa...",
+  "purpose": "risk_review",
+  "duration_seconds": 20,
+  "content_type": "video/mp4"
+}
+```
+
+返回 `clip_id`、预签名上传地址、`upload_expires_at`、`retention_until` 与 `upload_headers`；片段先落 `pending`。
+
+`POST /api/v1/student/ai/video-sessions/{id}/clips/{clipId}/completion`
+
+```json
+{"byte_size": 5242880, "sha256": "9f86d0...64 位十六进制..."}
+```
+
+客户端上传完成后登记对象大小与摘要，片段由 `pending` 推进到 `uploaded`，事务内写入 `video.clip.uploaded` 事件供扫描与复核队列消费。`byte_size` 限制 1 字节至 256 MiB。上传地址过期返回 `VIDEO_CLIP_UPLOAD_EXPIRED`；重复登记相同元数据幂等返回 200，元数据不一致返回 `VIDEO_CLIP_STATE_CONFLICT`。对象是否存在由对象存储回调与扫描任务校验，扫描完成后推进到 `scanned`。
+
+`POST /callbacks/v1/object-storage/video-clips`（`X-Signature: t=<unix>,v1=<hex>`）
+
+```json
+{"tenant_id": "2222...", "event": "upload.completed", "clip_id": "0193fa...", "object_key": "video/...", "byte_size": 5242880, "sha256": "9f86d0..."}
+```
+
+对象存储网关回调校验签名与 5 分钟时间窗后：`upload.completed` 确认对象键与完整性摘要，片段由 `pending` 推进到 `uploaded`（客户端已登记时幂等）；`scan.completed` 携带 `scan_result`，`clean` 推进到 `scanned`，`infected` 推进到 `blocked` 并写 `audit_log` 与 `video.clip.scanned` 事件。对象键不一致返回 `VIDEO_CLIP_OBJECT_MISMATCH`，未上传即扫描返回 `VIDEO_CLIP_NOT_UPLOADED`，隔离后不可回退为通过。
+
+**结束与摘要**
+
+- `POST /student/ai/video-sessions/{id}/closures` 结束会话，返回时长、信号覆盖率、采集质量与 `analysis_status`；结束时置 `pending`，由 worker 在能力开启后推进为 `processing → ready`。
+- `GET /student/ai/video-sessions/{id}/summary` 返回学生版摘要：会话时长、参与度区间与规则观察，不出现诊断、人格标签或危机结论；分析完成后附带 `analysis` 对象（`model`、`model_version`、`confidence`、`labels`、`observations`、`disclaimer`、`completed_at`）。
+- `multimodal.session.analyze` 仅在租户 `tenant_ai_policy.enabled` 且存在 `active` 发布物时执行，按 `canary_percent` 灰度；分析结果落 `video_session.analysis_*` 并写 `video.session.analyzed` 审计，当前实现为规则引擎（`noopsy-rules`），后续替换为网关模型版本。
+- S3/S5 读取聚合信号必须命中学生授权与个案/班级数据范围，并携带 `X-Access-Reason`；原始片段播放需 `X-Approval-Id`（`type=video_clip`、`subject` 指向该片段、24 小时内批准），每次播放签发短时 `GET` 地址并分别写 `video.clip.playback` 与 `approval.used` 审计；仅 `scanned` 片段可播放，`blocked`、未扫描或已过期片段拒绝。
+- S3/S5 只允许读取已结束会话；活跃会话返回 `VIDEO_SESSION_ACTIVE`，防止实时监控。读取动作写 `video.sessions.read` / `video.signals.read` 审计。
+
+**规则**
+
+- 创建会话时校验 `video_capture` 授权；未授权返回 `VIDEO_CONSENT_MISSING`，但允许以 `capture_mode = "off"` 继续语音/文本会话。
+- 租户级开关 `tenant.settings.video.enabled` 默认关闭：关闭时创建会话、上报信号、申请片段上传与 S3/S5 读取均返回 `VIDEO_DISABLED`；结束会话、摘要、完成登记、存储回调与到期清理不受影响，便于停用时安全收尾。
+- AI 虚拟人由端侧渲染，接口不返回 WebRTC/SFU 地址；`ice` 恒为 `null`，避免客户端误判为服务端视频流。
+- 信号接口只接受白名单特征码，单批 ≤30 条，禁止上传 base64 图片、视频帧或关键点序列；命中原始帧返回 `VIDEO_SIGNAL_INVALID`。
+- 同一 `(session, channel, feature, window_start)` 重复上报幂等；会话结束后拒绝新信号，客户端须在会话活跃期内完成重试与末批上报。
+- `video_recording` 授权与 `video_capture` 分离；片段仅限 `risk_review`、`quality_review`、`student_review`，时长 5–60 秒，默认 7 天、最长 30 天自动删除。
+- 视频信号是弱信号：不得单独触发红色预警；风险流水线可将其作为上下文特征，但最终等级仍需文本/语音证据与人工复核。
+- 撤回授权后服务端立即拒绝新信号与片段上传，并下发 `consent.revoked` 清理任务；客户端须在 5 秒内停止采集。
+
+**真人视频咨询（S5）**
+
+`POST /api/v1/counselor/appointments/{id}/rtc-sessions` 返回第三方 RTC 的 `room_id`、短时 `token`、`expires_at` 与线路；平台不转发媒体流，默认不录制。需要录制时，必须取得咨询双方与未成年人监护人同意，并单独创建 `session_clip`。
+
 ---
 
 ## 5. 状态机与迁移
@@ -839,6 +1003,8 @@ data: {"message_id":"0193f6...","finish_reason":"stop","usage":{"tokens_in":412,
 | 内容版本 | `frozen → published → deprecated`；发布后不可修改，只能新版本 |
 | 导出任务 | `queued → running → succeeded → expired`；失败为 `failed` |
 | 模型发布 | `draft → evaluating → canary → active → deprecated`；异常可 `rolled_back` |
+| 视频会话 | `active → ended`；异常为 `failed`，结束后不可重开 |
+| 视频片段 | `pending → uploaded → scanned → deleted`，扫描命中为 `blocked`；上传地址过期不可再登记，到期任务直接置 `deleted` 并删除对象 |
 
 ---
 
@@ -856,8 +1022,12 @@ data: {"message_id":"0193f6...","finish_reason":"stop","usage":{"tokens_in":412,
 | `order.dispatched` | 生成派单 | `order_id`、`org_id`、`risk_level` | S5、机构 |
 | `order.accepted` | 咨询师接单 | `order_id`、`counselor_id`、`appointment_at` | S3、S4a、家长 |
 | `session.closed` | 咨询结束 | `session_id`、`order_id`、`minutes` | 计量、回访、质控 |
-| `consent.revoked` | 授权撤回 | `consent_id`、`student_id`、`scope` | 权限、内容、导出 |
+| `consent.revoked` | 授权撤回 | `consent_id`、`student_id`、`scope` | 权限、内容、导出、片段清理 |
 | `content.published` | 内容发布 | `content_id`、`release_id`、`age_range` | 检索、S1/S2 |
+| `content.asset_ready` | 对象存储转码完成 | `asset_id`、`content_id`、`manifest_key`、`duration_seconds` | 内容、检索、S1/S2 |
+| `video.session.closed` | 视频会话结束 | `video_session_id`、`student_id`、`duration_seconds`、`signal_coverage` | 多模态摘要、审计 |
+| `video.clip.uploaded` | 授权片段上传完成 | `clip_id`、`video_session_id`、`purpose`、`retention_until` | 安全扫描、复核队列 |
+| `video.clip.scanned` | 片段扫描完成 | `clip_id`、`video_session_id`、`result`、`scanned_at` | 复核队列、审计、隔离处置 |
 | `export.requested` | 导出审批通过 | `export_id`、`resource`、`recipient` | 导出 worker、审计 |
 | `integration.sync_failed` | 同步失败 | `integration_id`、`error_code`、`cursor` | 运维告警 |
 
@@ -871,6 +1041,8 @@ data: {"message_id":"0193f6...","finish_reason":"stop","usage":{"tokens_in":412,
 | POST | `/open/v1/events` | 监管平台事件上报 | 签名 + IP 白名单 |
 | POST | `/callbacks/v1/sms` | 短信送达回执 | HMAC-SHA256 |
 | POST | `/callbacks/v1/wechat` | 微信事件与授权回调 | 微信签名校验 |
+| POST | `/callbacks/v1/object-storage/transcode` | 对象存储自适应转码完成回调 | HMAC-SHA256 |
+| POST | `/callbacks/v1/object-storage/video-clips` | 片段上传完成与扫描结果回调 | HMAC-SHA256 |
 
 回调签名：`X-Signature: t=<unix>,v1=<hex>`，签名内容为 `t + "." + raw_body`；时间偏差 >5 分钟拒绝，重放窗口 10 分钟。
 
@@ -895,6 +1067,9 @@ data: {"message_id":"0193f6...","finish_reason":"stop","usage":{"tokens_in":412,
 | `FORBIDDEN` | 403 | 无功能权限 | 申请授权 |
 | `DATA_SCOPE_DENIED` | 403 | 超出数据范围 | 切换角色或缩小范围 |
 | `APPROVAL_REQUIRED` | 403 | 缺少审批或破例授权 | 发起审批 |
+| `APPROVAL_INVALID` | 403 | 审批单不存在或未覆盖资源 | 重新发起审批 |
+| `APPROVAL_NOT_APPROVED` | 403 | 审批未通过 | 等待审批结果 |
+| `APPROVAL_EXPIRED` | 403 | 审批超过有效期 | 重新发起审批 |
 | `BREAK_GLASS_REQUIRED` | 403 | 需危机破例 | 走双人复核 |
 | `NOT_FOUND` | 404 | 资源不存在或无权可见 | 返回列表 |
 | `GONE` | 410 | 资源已删除或过期 | 刷新 |
@@ -907,12 +1082,16 @@ data: {"message_id":"0193f6...","finish_reason":"stop","usage":{"tokens_in":412,
 | `IDENTITY_AMBIGUOUS` | 409 | 同名同班无法唯一匹配 | 联系班主任核对 |
 | `CONSENT_MISSING` | 403 | 缺少监护人授权 | 完成授权 |
 | `GUARDIAN_NOT_VERIFIED` | 403 | 亲子关系未确认 | 等待学生或班主任确认 |
+| `VIDEO_CONSENT_MISSING` | 403 | 缺少视频采集或录制授权 | 关闭摄像头或完成单独授权 |
+| `VIDEO_SESSION_CLOSED` | 409 | 视频会话已结束 | 新建会话 |
+| `VIDEO_SIGNAL_INVALID` | 422 | 特征码不在白名单或包含原始帧 | 仅上报派生特征 |
 | `TASK_CLOSED` | 409 | 任务已结束 | 查看历史结果 |
 | `RATE_LIMITED` | 429 | 触发限流 | 按 `Retry-After` 重试 |
 | `QUOTA_EXCEEDED` | 429 | 租户 AI 配额用尽 | 降级或等待重置 |
 | `AI_UPSTREAM_UNAVAILABLE` | 503 | 模型线路不可用 | 稍后重试或转人工 |
 | `AI_TIMEOUT` | 504 | 模型超时 | 重试或转人工 |
 | `AI_CONTENT_BLOCKED` | 422 | 内容安全拦截 | 修改输入 |
+| `RTC_UNAVAILABLE` | 503 | 第三方 RTC 不可用 | 降级为语音或电话 |
 | `INTEGRATION_FAILED` | 502 | 外部系统失败 | 查看同步任务 |
 | `EXPORT_NOT_READY` | 409 | 导出未完成 | 轮询任务 |
 | `EXPORT_EXPIRED` | 410 | 下载已过期 | 重新申请 |
@@ -926,10 +1105,17 @@ data: {"message_id":"0193f6...","finish_reason":"stop","usage":{"tokens_in":412,
 |---|---|---|
 | 普通接口延迟 | p95 ≤300 ms | 不含 AI 生成与导出 |
 | AI 首字延迟 | p95 ≤2 s | 超过 3 s 返回 `AI_TIMEOUT` |
+| TTS 首包延迟 | p95 ≤1.5 s | 数字人语音播放 |
+| ASR 转写延迟 | p95 ≤2 s | 单条语音 ≤60 s |
+| 视频起播延迟 | p95 ≤2 s | CDN + HLS |
+| 数字人渲染帧率 | 中端手机 ≥30 fps | 客户端渲染 |
+| 端侧特征提取 | ≥10 fps | 中端安卓机，人脸可见 |
+| 视频会话首帧 | ≤1.5 s（热启动） | 从进入视频咨询到虚拟人可交互；冷启动 ≤3 s |
+| 信号上报间隔 | 10–30 s/批 | 单批 ≤30 条，仅派生特征 |
 | 预警生成 | ≤10 s | 从输入到 `alert.created` |
 | 红色预警触达 | ≤5 min | 值班确认时间，双通道通知 |
 | 单区县并发 | ≥5,000 在线 | 水平扩展无状态 API |
-| 请求体上限 | JSON 1 MB；文件走直传 | 语音单文件 ≤20 MB |
+| 请求体上限 | JSON 1 MB；文件走直传 | 语音单文件 ≤20 MB；视频分片直传，上限按租户配置 |
 | 幂等保留 | 24 小时 | Redis + 数据库唯一键双保险 |
 | 审计写入 | 同步落库 | 关键操作与业务事务同提交 |
 | 兼容策略 | 新增字段不破坏旧客户端 | 删除字段先标记 deprecated 两个版本 |
@@ -942,17 +1128,18 @@ data: {"message_id":"0193f6...","finish_reason":"stop","usage":{"tokens_in":412,
 |---|---|---|
 | 会话与身份 | `user_account`、`user_identity`、`user_role` | 角色切换读 `user_role` |
 | 组织与学籍 | `tenant`、`org_unit`、`student`、`staff_profile` | 组织树按租户隔离 |
-| 授权关系 | `student_consent`、`guardian_binding` | 撤回即时生效 |
-| 测评 | `assessment_task`、`assessment_session`、`assessment_answer`、`assessment_result` | 答案与结果分离 |
+| 授权关系 | `student_consent`、`guardian_binding` | 视频采集与录制分别授权，撤回即时生效 |
+| 测评 | `instrument`、`assessment_task`、`assessment_session`、`assessment_answer`、`assessment_result` | 量表目录、答案与结果分离 |
 | 报告 | `report` | 按受众生成，不覆盖历史版本 |
 | 预警与个案 | `alert`、`alert_event`、`case_file`、`case_action` | 事件与处置只追加 |
 | 转介与履约 | `case_referral`、`service_order`、`appointment`、`service_session` | 订单与咨询记录分权 |
 | 咨询记录 | `session_note` | L4 密文，独立审批 |
-| 内容 | `content`、`content_release`、`content_review` | 发布冻结版本 |
+| 内容 | `content`、`content_release`、`content_review`、`content_asset` | 发布冻结版本、视频资产与转码状态 |
 | 通知与消息 | `notification`、`notification_delivery`、`message` | 回执可追踪 |
 | AI | `ai_conversation`、`ai_message`、`ai_release`、`ai_usage_daily` | 发布冻结与用量计量 |
+| 视频咨询 | `video_session`、`multimodal_signal`、`session_clip` | 端侧信号入库、片段短期留存、原始视频不入业务库 |
 | 报表与审计 | `metric_snapshot`、`report_export`、`audit_log` | 导出审批与留痕 |
-| 求助与信箱 | `help_request`、`anonymous_letter`、`letter_reply` | 求助进度与破例回信 |
+| 求助与信箱 | `help_request`、`anonymous_letter`、`letter_reply` | 求助进度、信箱回信与破例 |
 | 教师上报 | `teacher_report`、`alert` | 上报、复核与转预警 |
 | 自助练习 | `course_enrollment`、`program_checkin`、`mood_entry` | 打卡、日记与完成率 |
 | 网关与同步 | `tenant_key`、`import_job`、`integration_sync_log` | 密钥轮换与名册导入 |

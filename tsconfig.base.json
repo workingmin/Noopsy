@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "jsx": "preserve",
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "useDefineForClassFields": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "baseUrl": ".",
+    "paths": {
+      "@noopsy/config": ["packages/config/src/index.ts"],
+      "@noopsy/ui": ["packages/ui/src/index.ts"],
+      "@noopsy/api-client": ["packages/api-client/src/index.ts"],
+      "@noopsy/demo-data": ["packages/demo-data/src/index.ts"],
+      "@noopsy/vision": ["packages/vision/src/index.ts"]
+    }
+  }
+}
