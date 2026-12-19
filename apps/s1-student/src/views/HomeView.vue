@@ -127,7 +127,7 @@ onMounted(load);
         <h2>{{ task.title }}</h2>
         <p>{{ task.instrument.item_count }} 题 · 约 10 分钟 · {{ dueLabel(task.end_at) }}截止</p>
         <div class="task-foot">
-          <span class="status">{{ taskStatus(task.progress.status) }}</span>
+          <span v-if="task.progress.status !== 'submitted'" class="status">{{ taskStatus(task.progress.status) }}</span>
           <span v-if="!demoTask && task.progress.status === 'submitted'" class="btn done">已完成</span>
           <RouterLink
             v-else-if="!demoTask"
